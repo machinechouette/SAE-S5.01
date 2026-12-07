@@ -54,3 +54,9 @@ Semaine du 23/11/2026 au 29/11/2026 :
  - Rédaction du dossier du MVP en PDF : présentation, architecture, installation, règles du jeu, problèmes fréquents et déroulé de la démonstration.
  - Présentation du MVP le 26/11 et prise en note des retours : organisation sur GitHub (issues, Wiki), Trello, diagramme de Gantt, sauvegarde progressive et améliorations du jeu.
  - Partie complète rejouée dans Chrome après la présentation, des 4 modules jusqu'à la fin libre. Problèmes relevés à corriger : caractère invisible au début du message du module 3, module 5 encore affiché dans le hub, textes provisoires.
+
+Semaine du 30/11/2026 au 06/12/2026 :
+
+ - Travail sur les tests unitaires du backend avec pytest : 27 tests du moteur de jeu (enchaînement des phases, chrono et défaite, poids stable du module 2, ordre des modules, choix éthique, indices limités à 2 réponses), complétés par des tests pour le module 1 (séquence de la manette), le module 3 (message déchiffré sans tenir compte des majuscules, espaces, ponctuation et accents) et la lecture des clés USB simulées.
+ - Regroupement des tests dans un dossier backend/tests et mise en ligne sur GitHub, comme demandé lors de la présentation du MVP.
+ - Relecture des exigences du projet pour vérifier ce qui reste à faire par rapport à ce qui est attendu.

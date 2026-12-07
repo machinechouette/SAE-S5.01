@@ -8,7 +8,7 @@ Python / FastAPI backend, based on the GDD (sections 4.1 and 4.2).
 | `engine.py` | Game engine: phases, timer (`ends_at`), module 2 weight check, password, hints |
 | `config.py` | Settings (timer, target weight, tolerance, MQTT topics) |
 | `hardware.py` | MQTT client and USB watcher (to do) |
-| `test_engine.py` | Engine unit tests |
+| `tests/` | Unit tests of the game engine (pytest) |
 
 ## Status
 
