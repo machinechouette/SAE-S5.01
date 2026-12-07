@@ -21,3 +21,12 @@ Semaine du 09/11/2026 au 15/11/2026 :
 Semaine du 16/11/2026 au 22/11/2026 :  
  - Préparation des fichiers de déploiement pour le Raspberry Pi 3 dans un dossier pi/ : service systemd pour le backend (cyberdeck-backend.service), ouverture de Mosquitto aux connexions externes sur le port 1883 (mosquitto-cyberdeck.conf), script d'installation automatisé (setup.sh installant Node.js 22 LTS pour la compatibilité avec Vite 8) et lancement automatique de Chromium en mode kiosque (start-kiosk.sh, cyberdeck-kiosk.desktop).   
  - Adaptation de backend/main.py pour servir directement le build statique de production du frontend (frontend/dist) sur le port 8000 — en cohérence avec les routes relatives /api et /ws — afin de supprimer le serveur de développement Vite sur le Raspberry Pi 3, puis validation locale du fonctionnement sur le port 8000.
+
+Semaine du 23/11/2026 au 29/11/2026 :
+ - Nettoyage du dépôt GitHub.
+ - Vérification des tests fonctionnels du Module 2 (scénario du poids cible et de la stabilité via le simulateur Arduino et l'API FastAPI).
+ - Analyse des propositions de topics MQTT pour le bouton et le joystick dans backend/simulator.py afin de préparer la validation du contrat d'interface avec Abdellah.
+ - Participation au point d'avancement du 26 novembre avec l'enseignante en charge de la communication : revue des attentes en gestion de projet et communication (exploitation de GitHub Projects/Kanban alimenté par les Issues, traçabilité des réunions, alimentation du Wiki et suivi via les CRA).
+
+Semaine du 30/11/2026 au 06/12/2026 :
+ - Création, rédaction et assignation des Issues GitHub pour le périmètre architecture distribuée, MQTT, déploiement Raspberry Pi 3 et tests de charge, avec catégorisation par labels.
