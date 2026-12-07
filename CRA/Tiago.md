@@ -43,3 +43,18 @@ Semaine du 16/11/2026 au 22/11/2026 :
 - Création de composants partagés (barre de statut, sons) pour les écrans de jeu.
 
 Semaine du 22/11/2026 au 29/11/2026 :
+
+- Module 4 (Système) : saisie du mot de passe final, message « accès refusé » en cas d'erreur et bouton d'indice.
+- Choix éthique : offre de mise à jour Premium d'Arasaka, avec les boutons Installer et Refuser.
+- Écrans de fin : fin libre (message de Lucy), fin fermée (conséquences) et défaite (ce que le joueur aurait découvert), avec un texte écrit lettre par lettre.
+- Écran Grace Hopper et explication du cyberdeck, avec un bouton Rejouer qui relance une partie.
+- Module 3 : message « message incorrect » quand le joueur se trompe.
+- Une partie complète se joue maintenant de l'accueil jusqu'à la fin, sans écran manquant.
+- Vérification du projet après l'ajout de la mascotte : partie complète testée en 1024×600, corrections d'affichage (texte de Grace Hopper qui débordait, libellé du module 3, nombre de modules affiché).
+
+Semaine du 30/11/2026 au 06/12/2026 :
+
+- Mise à jour des tests du moteur : nouveau dossier backend/tests avec 27 tests (au lieu de 17 tests qui ne passaient plus), proposés par une pull request.
+- Rédaction du wiki.
+
+Semaine du 07/12/2026 au 13/12/2026 :
