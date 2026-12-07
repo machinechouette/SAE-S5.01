@@ -41,3 +41,16 @@ Semaine du 16/11/2026 au 22/11/2026 :
  - Modules 1, 2 et 3 jouables de bout en bout (frontend et backend), testés dans le navigateur.
  - Analyse de l'avancement par rapport au MVP du GDD et répartition des tâches de la semaine prochaine pour chaque membre (écrans de fin, base de données SQLite, programme de la carte et LEDs, Raspberry Pi en mode kiosque).
  - Incohérences relevées dans le GDD à trancher en équipe : le module 4 attend un mot de passe dans le code mais un code à 6 chiffres dans le GDD, et le module 5 n'est pas défini.
+
+Semaine du 23/11/2026 au 29/11/2026 :
+
+ (CRA ajouté en retard : j'ai oublié de le mettre en ligne à la fin de la semaine.)
+
+ - Correction du blocage de la partie au module 5, qui n'est pas encore défini : seuls les modules 1 à 4 sont actifs, et le choix éthique s'ouvre une fois les 4 réparés.
+ - Écriture du service systemd du backend pour le Raspberry Pi (démarrage automatique après le réseau et Mosquitto, relance en cas d'arrêt). Il reste à le tester sur le Raspberry Pi.
+ - Nouvelle interface pixel art : police, panneaux, boutons, effet d'écran cathodique, et chrono qui clignote pendant les deux dernières minutes.
+ - Création de BIT, un robot en pixel art qui gagne des pièces à chaque module réparé et change d'expression selon la situation (bonne ou mauvaise réponse, indice, fin du chrono, choix éthique, fins du jeu).
+ - Correction de l'écran Grace Hopper, dont le texte débordait sur le bouton REJOUER.
+ - Rédaction du dossier du MVP en PDF : présentation, architecture, installation, règles du jeu, problèmes fréquents et déroulé de la démonstration.
+ - Présentation du MVP le 26/11 et prise en note des retours : organisation sur GitHub (issues, Wiki), Trello, diagramme de Gantt, sauvegarde progressive et améliorations du jeu.
+ - Partie complète rejouée dans Chrome après la présentation, des 4 modules jusqu'à la fin libre. Problèmes relevés à corriger : caractère invisible au début du message du module 3, module 5 encore affiché dans le hub, textes provisoires.
