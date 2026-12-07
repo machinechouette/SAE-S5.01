@@ -1,6 +1,6 @@
 # Escape Game Numérique - SAÉ S5.01 Développement Avancé
 
-Projet réalisé dans le cadre de la SAÉ S5.01, en méthode agile, sue le thème imposé d'un **Escape Game** intégrant une dimension éthique, écologique ou durable (lien avec R5.A.13 — Économie durable et numérique).
+Projet réalisé dans le cadre de la SAÉ S5.01, en méthode agile, sur le thème imposé d'un **Escape Game** intégrant une dimension éthique, écologique ou durable (lien avec R5.A.13 — Économie durable et numérique).
 
 ## Groupe
 - Groupe 303-304
