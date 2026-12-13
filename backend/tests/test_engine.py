@@ -289,3 +289,91 @@ def test_reset_goes_back_home_with_a_fresh_game(game, clock):
     assert state["answers_left"] == config.MAX_ANSWERS
     assert state["remaining_s"] == config.TIMER_SECONDS
     assert set(state["modules"].values()) == {"locked"}
+
+
+def test_going_home_pauses_the_game_and_keeps_progress(clock):
+    g = GameEngine(active_modules=("MODULE_1", "MODULE_2"), clock=clock)
+    g.start()
+    g.open_module()
+    g.on_controls_success()
+    g.open_module()
+    clock.now += 100
+    g.go_home()
+    state = g.full_state()
+    assert g.phase == Phase.HOME
+    assert state["paused"]
+    assert state["modules"]["1"] == "repaired"
+    clock.now += 10 * 60  # time spent on the home screen does not count
+    assert g.full_state()["remaining_s"] == config.TIMER_SECONDS - 100
+
+
+def test_resuming_goes_back_to_the_hub_with_the_time_left(clock):
+    g = GameEngine(active_modules=("MODULE_2",), clock=clock)
+    g.start()
+    clock.now += 100
+    g.go_home()
+    clock.now += 60 * 60
+    g.start()
+    assert g.phase == Phase.HUB
+    assert not g.full_state()["paused"]
+    assert g.timer.remaining() == config.TIMER_SECONDS - 100
+    clock.now += config.TIMER_SECONDS - 100
+    assert g.check_time()
+
+
+def test_new_game_from_a_paused_game_starts_from_scratch(clock):
+    g = GameEngine(active_modules=("MODULE_1", "MODULE_2"), clock=clock)
+    g.start()
+    g.open_module()
+    g.on_controls_success()
+    clock.now += 300
+    g.go_home()
+    g.new_game()
+    state = g.full_state()
+    assert g.phase == Phase.HUB
+    assert set(state["modules"].values()) == {"locked"}
+    assert state["remaining_s"] == config.TIMER_SECONDS
+
+
+def test_going_home_is_refused_outside_the_game(clock):
+    g = GameEngine(active_modules=("MODULE_2",), clock=clock)
+    with pytest.raises(InvalidTransition):
+        g.go_home()
+
+
+def test_going_home_after_the_timer_means_defeat(game, clock):
+    clock.now += config.TIMER_SECONDS
+    game.go_home()
+    assert game.phase == Phase.END_DEFEAT
+
+
+def test_weight_from_before_going_home_does_not_count(game, clock):
+    game.open_module()
+    hold_weight(game, clock, config.TARGET_WEIGHT_G, config.STABLE_SECONDS / 2)
+    game.go_home()
+    clock.now += 60
+    game.start()
+    game.open_module()
+    assert not game.on_weight(config.TARGET_WEIGHT_G, True)
+
+
+def test_state_lists_only_the_active_modules(clock):
+    g = GameEngine(active_modules=("MODULE_1", "MODULE_2", "MODULE_3", "MODULE_4"), clock=clock)
+    assert g.full_state()["active_modules"] == ["1", "2", "3", "4"]
+
+
+def test_hints_follow_the_language(game):
+    game.open_module()
+    assert game.ask_hint("en")["text"] == config.HINT_TEXTS["en"][2][0]
+    assert game.ask_hint("fr")["text"] == config.HINT_TEXTS["fr"][2][1]
+
+
+def test_usb_watcher_drops_the_windows_bom(tmp_path, monkeypatch):
+    from hardware import UsbWatcher
+
+    key = tmp_path / "LUCY_01"
+    key.mkdir()
+    (key / "message.txt").write_bytes("﻿VRXV OH FODYLHU".encode("utf-8"))
+    monkeypatch.setattr(config, "FAKE_USB_DIR", str(tmp_path))
+    keys = [k for k in UsbWatcher().scan() if k["label"] == "LUCY_01"]
+    assert keys[0]["fichiers"][0]["contenu"] == "VRXV OH FODYLHU"

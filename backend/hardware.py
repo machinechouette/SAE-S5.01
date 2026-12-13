@@ -1,27 +1,28 @@
 """Physical inputs: MQTT link with the ESP32 and USB key detection.
 
-TODO (MQTT, with the distributed architecture owner):
-- connect to Mosquitto, reconnect automatically
-- subscribe to config.TOPIC_WEIGHT and call game.on_weight(grams, stable)
-- publish on config.TOPIC_FEEDBACK to drive the LEDs and the buzzer
-- paho runs in its own thread: hand events back to the asyncio loop
-
+MQTT: weight read on config.TOPIC_WEIGHT ({"poids": g, "stable": bool}), LEDs and buzzer
+driven on config.TOPIC_FEEDBACK. paho runs in its own thread, events go back to the asyncio loop.
 """
 import asyncio
 import json
 import os
 import sys
+import uuid
 
 import paho.mqtt.client as mqtt
 import config
 
 class MqttClient:
     def __init__(self, callback_weight):
-        self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION1, "BackendFastAPI")
+        # Unique client id: two clients with the same id disconnect each other on the broker
+        self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION1, f"cyberdeck-backend-{uuid.uuid4().hex[:6]}")
         self.callback_weight = callback_weight
-        
+
         self.client.on_connect = self._on_connect
+        self.client.on_disconnect = self._on_disconnect
         self.client.on_message = self._on_message
+        # Retry every 1 s, then up to every 10 s, while Mosquitto is not reachable
+        self.client.reconnect_delay_set(min_delay=1, max_delay=10)
 
     def _on_connect(self, client, userdata, flags, rc):
         if rc == 0:
@@ -31,11 +32,16 @@ class MqttClient:
         else:
             print(f"Erreur MQTT (code {rc})")
 
+    def _on_disconnect(self, client, userdata, rc):
+        if rc != 0:
+            print("MQTT déconnecté de Mosquitto, nouvelle tentative automatique...")
+
     def _on_message(self, client, userdata, msg):
         if msg.topic == config.TOPIC_WEIGHT:
             try:
                 data = json.loads(msg.payload.decode('utf-8'))
-                grams = float(data.get("poids", 0.0))
+                # "poids" is the name used everywhere; "grams" is still read for older firmware
+                grams = float(data.get("poids", data.get("grams", 0.0)))
                 stable = data.get("stable", True)
                 
                 # IMPORTANT : Paho tourne dans un thread séparé.
@@ -50,7 +56,8 @@ class MqttClient:
         # On capture la boucle asyncio principale au moment du démarrage
         self.loop = asyncio.get_running_loop()
         
-        # connect_async: the backend starts even if Mosquitto is not running yet, paho retries in the background
+        # connect_async + loop_start: the backend starts even if Mosquitto is not running yet,
+        # and paho keeps retrying in the background (first connection and after a broker restart)
         self.client.connect_async(config.MQTT_HOST, config.MQTT_PORT, 60)
 
         # Utilisation de loop_start() (arrière-plan) au lieu de loop_forever() pour ne pas bloquer le fonctionnement de FastAPI.
@@ -135,7 +142,8 @@ class UsbWatcher:
                     content = f.read(config.USB_MAX_FILE_BYTES)
             except OSError:
                 continue
-            files.append({"nom": name, "contenu": content.decode("utf-8", errors="replace")})
+            # utf-8-sig drops the invisible BOM that Windows Notepad adds at the start of the file
+            files.append({"nom": name, "contenu": content.decode("utf-8-sig", errors="replace")})
             if len(files) >= config.USB_MAX_FILES:
                 break
         return {"label": label, "fichiers": files}

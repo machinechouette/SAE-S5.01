@@ -13,7 +13,7 @@ import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
-from pydantic import BaseModel
+from pydantic import AliasChoices, BaseModel, Field
 
 from engine import GameEngine, InvalidTransition, NoAnswersLeft, Phase
 
@@ -103,7 +103,8 @@ app = FastAPI(title="Cyberdeck - Backend", lifespan=lifespan)
 
 
 class Weight(BaseModel):
-    grams: float
+    # Same name as on MQTT ("poids"); "grams" is still accepted for older scripts
+    poids: float = Field(validation_alias=AliasChoices("poids", "grams"))
     stable: bool = True
 
 
@@ -132,13 +133,25 @@ async def run(action):
 
 async def handle_weight(grams: float, stable: bool):
     # Live reading for the module 2 screen (the target is not sent: the player has to find it)
-    await send_all({"event": "weight", "data": {"grams": grams, "stable": stable}})
+    await send_all({"event": "weight", "data": {"poids": grams, "stable": stable}})
     return await run(lambda: game.on_weight(grams, stable))
 
 
 @app.post("/api/game/start")
 async def start():
     return await run(game.start)
+
+
+@app.post("/api/game/new")
+async def new_game():
+    # NOUVELLE PARTIE on the home screen, when a game was paused
+    return await run(game.new_game)
+
+
+@app.post("/api/game/home")
+async def home():
+    # Back to the home screen: the game is paused and can be resumed with /api/game/start
+    return await run(game.go_home)
 
 
 @app.get("/api/game/state")
@@ -154,7 +167,7 @@ async def open_module():
 @app.post("/api/game/weight")
 async def weight(body: Weight):
     # Software-only mode and testing without the Arduino; MQTT goes through handle_weight too
-    return await handle_weight(body.grams, body.stable)
+    return await handle_weight(body.poids, body.stable)
 
 
 @app.post("/api/game/controls")
@@ -175,9 +188,9 @@ async def password(body: Password):
 
 
 @app.post("/api/game/hint")
-async def hint():
+async def hint(lang: str = config.DEFAULT_LANGUAGE):
     try:
-        result = game.ask_hint()
+        result = game.ask_hint(lang if lang in config.LANGUAGES else config.DEFAULT_LANGUAGE)
     except InvalidTransition as e:
         raise HTTPException(409, str(e))
     except NoAnswersLeft:

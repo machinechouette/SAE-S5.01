@@ -5,7 +5,7 @@ and the USB watcher call these methods, then broadcast full_state().
 
 TODO:
 - message fragments and password clues revealed when a module is repaired
-- save the game in the database (current_game) to survive a backend restart
+- save the game in the database (current_game) to survive a backend restart (#54)
 """
 
 import time
@@ -64,6 +64,12 @@ class Timer:
         self.frozen = self.remaining()
         self.ends_at = None
 
+    def resume(self) -> None:
+        """Restarts a stopped timer from the time it had left."""
+        if self.frozen is not None:
+            self.ends_at = self.clock() + self.frozen
+            self.frozen = None
+
     def remaining(self) -> float:
         if self.frozen is not None:
             return self.frozen
@@ -94,9 +100,12 @@ class WeightValidator:
 
 
 class Hints:
-    """Per module: light hint (1), precise hint (2), then the answer (3), limited per game."""
+    """Per module: light hint (1), precise hint (2), then the answer (3), limited per game.
 
-    def __init__(self, texts: dict[int, list[str]], max_answers: int) -> None:
+    texts: {language: {module: [light, precise, answer]}}
+    """
+
+    def __init__(self, texts: dict[str, dict[int, list[str]]], max_answers: int) -> None:
         self.texts = texts
         self.max_answers = max_answers
         self.reset()
@@ -108,7 +117,7 @@ class Hints:
     def answers_left(self) -> int:
         return self.max_answers - self.answers_used
 
-    def next(self, module: int) -> dict:
+    def next(self, module: int, lang: str = config.DEFAULT_LANGUAGE) -> dict:
         current = self.levels.get(module, 0)
         level = min(current + 1, 3)
         if level == 3 and current < 3:
@@ -118,7 +127,7 @@ class Hints:
         self.levels[module] = level
         return {
             "level": level,
-            "text": self.texts[module][level - 1],
+            "text": self.texts.get(lang, self.texts[config.DEFAULT_LANGUAGE])[module][level - 1],
             "answers_left": self.answers_left(),
         }
 
@@ -149,6 +158,7 @@ class GameEngine:
 
     def reset(self) -> None:
         self.phase = Phase.HOME
+        self.paused = False  # True when the player went back home in the middle of a game
         self.repaired: list[Phase] = []
         self.timer = Timer(config.TIMER_SECONDS, self.clock)
         self.hints.reset()
@@ -161,9 +171,29 @@ class GameEngine:
             raise InvalidTransition(f"not allowed in phase {self.phase.value}")
 
     def start(self) -> None:
+        """LANCER on the home screen: new game, or resume the paused one."""
         self._require(Phase.HOME)
-        self.timer.start()
+        if self.paused:
+            self.timer.resume()
+            self.paused = False
+        else:
+            self.timer.start()
         self.phase = Phase.HUB
+
+    def new_game(self) -> None:
+        """NOUVELLE PARTIE on the home screen: drops the paused game and starts again."""
+        self._require(Phase.HOME)
+        self.reset()
+        self.start()
+
+    def go_home(self) -> None:
+        """Back to the home screen during a game: the timer is frozen, progress is kept."""
+        if self.check_time():
+            return
+        self._require(*PLAYING)
+        self.timer.stop()
+        self.paused = True
+        self.phase = Phase.HOME
 
     def open_module(self) -> None:
         """From the hub, enter the next module to repair (fixed order)."""
@@ -171,6 +201,7 @@ class GameEngine:
             return
         self._require(Phase.HUB)
         self.phase = next(m for m in self.active_modules if m not in self.repaired)
+        self.weight.correct_since = None  # a reading from before does not count
 
     def repair_current_module(self) -> None:
         self._require(*MODULES)
@@ -222,9 +253,9 @@ class GameEngine:
             return True
         return False
 
-    def ask_hint(self) -> dict:
+    def ask_hint(self, lang: str = config.DEFAULT_LANGUAGE) -> dict:
         self._require(*MODULES)
-        return self.hints.next(MODULES.index(self.phase) + 1)
+        return self.hints.next(MODULES.index(self.phase) + 1, lang)
 
     def choose(self, accept: bool) -> None:
         self._require(Phase.CHOICE)
@@ -249,4 +280,7 @@ class GameEngine:
             "remaining_s": round(self.timer.remaining(), 1),
             "modules": modules,
             "answers_left": self.hints.answers_left(),
+            "paused": self.paused,
+            # Numbers of the modules in play ("1".."5"), so the screens only show those
+            "active_modules": [str(MODULES.index(m) + 1) for m in self.active_modules],
         }
