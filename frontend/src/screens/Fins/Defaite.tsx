@@ -1,31 +1,27 @@
+import { useLangue } from "../../i18n";
+import type { NumeroModule } from "../../types/game";
 import EcranFin from "./EcranFin";
 import styles from "./Fins.module.css";
 
-const LIGNES = [
-  "chrono : 00:00",
-  "mise à jour arasaka installée",
-  "deck effacé",
-];
+type Props = {
+  modules: NumeroModule[]; // only the values of the modules in play
+  onHopper: () => void;
+};
 
-const VALEURS = [
-  ["alimentation", "prolonger la vie du matériel"],
-  ["contrôles", "détourner des objets plutôt que racheter"],
-  ["capteurs", "comprendre et maîtriser son matériel"],
-  ["données", "protéger sa vie privée"],
-  ["système", "garder le contrôle de ses technologies"],
-];
-
-type Props = { onHopper: () => void };
-
-export default function Defaite({ onHopper }: Props) {
+export default function Defaite({ modules, onHopper }: Props) {
+  const { t } = useLangue();
+  const d = t.fins.defaite;
   return (
-    <EcranFin couleur="magenta" lignes={LIGNES} titrePanneau="CE QUE TU AURAIS DÉCOUVERT" onHopper={onHopper}>
+    <EcranFin couleur="magenta" lignes={d.lignes} titrePanneau={d.titre} onHopper={onHopper}>
       <ul className={styles.liste}>
-        {VALEURS.map(([module, valeur]) => (
-          <li key={module}>
-            {module} : <span className={styles.valeur}>{valeur}</span>
-          </li>
-        ))}
+        {modules.map((n) => {
+          const [module, valeur] = d.valeurs[n];
+          return (
+            <li key={n}>
+              {module} : <span className={styles.valeur}>{valeur}</span>
+            </li>
+          );
+        })}
       </ul>
     </EcranFin>
   );

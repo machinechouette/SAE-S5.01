@@ -1,22 +1,9 @@
 import Button from "../../components/ui/Button/Button";
 import BarreStatut from "../../components/game/BarreStatut/BarreStatut";
 import Panneau from "../../components/ui/Panneau/Panneau";
-import type { EtatModule, GameState } from "../../types/game";
+import { useLangue } from "../../i18n";
+import type { GameState } from "../../types/game";
 import styles from "./Hub.module.css";
-
-const NOMS = {
-  "1": "contrôles",
-  "2": "capteurs",
-  "3": "données",
-  "4": "système",
-  "5": "à définir",
-} as const;
-
-const LIBELLES: Record<EtatModule, string> = {
-  repaired: "réparé",
-  active: "en cours",
-  locked: "en panne",
-};
 
 type Props = {
   state: GameState;
@@ -24,32 +11,34 @@ type Props = {
 };
 
 export default function Hub({ state, onOuvrirModule }: Props) {
-  const numeros = Object.keys(NOMS) as (keyof typeof NOMS)[];
+  const { t } = useLangue();
+  // Only the modules in play (module 5 is not active yet)
+  const numeros = state.active_modules;
   const nbRepares = numeros.filter((n) => state.modules[n] === "repaired").length;
 
   return (
     <div className={styles.hub}>
       <div className={styles.panneaux}>
-        <Panneau titre="MODULES" className={styles.modules}>
+        <Panneau titre={t.hub.modules} className={styles.modules}>
           {numeros.map((n) => {
             const etat = state.modules[n];
             return (
               <div key={n} className={`${styles.ligne} ${styles[etat]}`}>
                 <span className={styles.etat}>{n.padStart(2, "0")}</span>
-                <span>{NOMS[n]}</span>
-                <span className={styles.etat}>{LIBELLES[etat]}</span>
+                <span>{t.hub.noms[n]}</span>
+                <span className={styles.etat}>{t.hub.etats[etat]}</span>
               </div>
             );
           })}
         </Panneau>
 
-        <Panneau titre="MESSAGE DE LUCY" couleur="cyan" className={styles.message}>
-          <p className={styles.secondaire}>{nbRepares} fragment(s) sur 5</p>
+        <Panneau titre={t.hub.message} couleur="cyan" className={styles.message}>
+          <p className={styles.secondaire}>{t.hub.fragments(nbRepares, numeros.length)}</p>
         </Panneau>
       </div>
 
       <div className={styles.action}>
-        <Button onClick={onOuvrirModule}>OUVRIR LE MODULE</Button>
+        <Button onClick={onOuvrirModule}>{t.hub.ouvrir}</Button>
       </div>
 
       <BarreStatut state={state} />

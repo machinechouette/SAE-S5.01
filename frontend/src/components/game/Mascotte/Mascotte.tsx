@@ -1,3 +1,4 @@
+import { useLangue, type Textes } from "../../../i18n";
 import type { Phase } from "../../../types/game";
 import styles from "./Mascotte.module.css";
 
@@ -40,25 +41,12 @@ const VISAGES: Record<Humeur, string[]> = {
   efface: ["SXSXXSXS", "SSXSSXSS", "SXSXXSXS"],
 };
 
-const BULLES: Record<Humeur, string> = {
-  dort: "zzz...",
-  neutre: "concentre-toi !",
-  joie: "module réparé !",
-  erreur: "aïe... ce n'est pas ça",
-  indice: "hmm... un indice ?",
-  panique: "vite ! la mise à jour arrive",
-  inquiet: "à toi de choisir...",
-  libre: "merci ! je suis libre",
-  corrompu: "MISE À JOUR INSTALLÉE",
-  efface: "...",
-};
-
-function bulle(humeur: Humeur, repares: number, phase: Phase, restantes: number): string {
+function bulle(t: Textes, humeur: Humeur, repares: number, phase: Phase, restantes: number): string {
   if (humeur === "neutre" && phase === "HUB") {
-    if (repares === 0) return "je suis en panne... aide-moi";
-    return `encore ${restantes} module${restantes > 1 ? "s" : ""} à réparer`;
+    if (repares === 0) return t.bit.enPanne;
+    return t.bit.restants(restantes);
   }
-  return BULLES[humeur];
+  return t.bit.bulles[humeur];
 }
 
 // Builds the 16 x 17 sprite as rows of palette letters ("." = transparent)
@@ -131,6 +119,7 @@ function couleurs(humeur: Humeur, repares: number): Record<string, string> {
 }
 
 export default function Mascotte({ humeur, repares, total, phase }: Props) {
+  const { t } = useLangue();
   const restantes = total - repares;
   const lignes = sprite(humeur, repares);
   const palette = couleurs(humeur, repares);
@@ -143,7 +132,7 @@ export default function Mascotte({ humeur, repares, total, phase }: Props) {
   return (
     <aside className={styles.mascotte}>
       <p className={`${styles.bulle} ${styles[`bulle_${humeur}`] ?? ""}`}>
-        {bulle(humeur, repares, phase, restantes)}
+        {bulle(t, humeur, repares, phase, restantes)}
       </p>
 
       <div className={styles.scene}>
@@ -152,7 +141,7 @@ export default function Mascotte({ humeur, repares, total, phase }: Props) {
           viewBox={`0 0 ${LARGEUR} ${lignes.length}`}
           shapeRendering="crispEdges"
           role="img"
-          aria-label={`BIT, ${repares} module(s) réparé(s)`}
+          aria-label={t.bit.aria(repares)}
         >
           {pixels}
         </svg>

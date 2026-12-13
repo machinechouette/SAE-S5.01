@@ -1,23 +1,23 @@
+import { useLangue } from "../../i18n";
 import EcranFin from "./EcranFin";
 import styles from "./Fins.module.css";
-
-const LIGNES = [
-  "mise à jour premium refusée",
-  "deck_status : libre",
-  "message de lucy : débloqué",
-];
 
 type Props = { onHopper: () => void };
 
 export default function FinLibre({ onHopper }: Props) {
+  const { t } = useLangue();
+  const f = t.fins.libre;
   return (
-    <EcranFin couleur="cyan" lignes={LIGNES} titrePanneau="MESSAGE DE LUCY" onHopper={onHopper}>
+    <EcranFin couleur="cyan" lignes={f.lignes} titrePanneau={f.titre} onHopper={onHopper}>
       <p className={styles.manifeste}>
-        réparable.<br />
-        ouvert.<br />
-        respectueux de ta vie privée.
+        {f.manifeste.map((ligne) => (
+          <span key={ligne}>
+            {ligne}
+            <br />
+          </span>
+        ))}
       </p>
-      <p className={styles.secondaire}>[message complet de Lucy à écrire avec l'équipe]</p>
+      <p className={styles.secondaire}>{f.message}</p>
     </EcranFin>
   );
 }

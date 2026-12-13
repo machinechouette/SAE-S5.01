@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Button from "../../components/ui/Button/Button";
 import Panneau from "../../components/ui/Panneau/Panneau";
+import { useLangue } from "../../i18n";
 import styles from "./Choix.module.css";
 
 type Props = {
@@ -8,6 +9,7 @@ type Props = {
 };
 
 export default function Choix({ onChoisir }: Props) {
+  const { t } = useLangue();
   const [envoi, setEnvoi] = useState(false);
 
   async function choisir(accepter: boolean) {
@@ -22,17 +24,14 @@ export default function Choix({ onChoisir }: Props) {
 
   return (
     <div className={styles.ecran}>
-      <p className={styles.alerte}>▲ mise à jour forcée stoppée · nouvelle offre reçue</p>
+      <p className={styles.alerte}>{t.choix.alerte}</p>
 
       <Panneau titre="ARASAKA_UPDATE" couleur="magenta" className={styles.offre}>
-        <p className={styles.titre}>&gt; mise à jour premium disponible</p>
-        <p className={styles.texte}>
-          « Installez notre mise à jour Premium : votre deck sera plus rapide, plus moderne,
-          et vous n'aurez plus jamais à le réparer. »
-        </p>
+        <p className={styles.titre}>{t.choix.titre}</p>
+        <p className={styles.texte}>{t.choix.offre}</p>
         <div className={styles.actions}>
-          <Button couleur="magenta" onClick={() => choisir(true)}>INSTALLER</Button>
-          <Button couleur="vert" onClick={() => choisir(false)}>REFUSER</Button>
+          <Button couleur="magenta" onClick={() => choisir(true)}>{t.choix.installer}</Button>
+          <Button couleur="vert" onClick={() => choisir(false)}>{t.choix.refuser}</Button>
         </div>
       </Panneau>
     </div>

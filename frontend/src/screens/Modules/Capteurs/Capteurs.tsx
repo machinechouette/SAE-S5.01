@@ -3,6 +3,7 @@ import Button from "../../../components/ui/Button/Button";
 import Panneau from "../../../components/ui/Panneau/Panneau";
 import Prompt from "../../../components/ui/Prompt/Prompt";
 import BarreStatut from "../../../components/game/BarreStatut/BarreStatut";
+import { useLangue } from "../../../i18n";
 import type { GameState, Indice, Poids } from "../../../types/game";
 import styles from "./Capteurs.module.css";
 
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export default function Capteurs({ state, poids, onIndice }: Props) {
+  const { t } = useLangue();
   const [indice, setIndice] = useState<Indice | null>(null);
   const [plusDeReponse, setPlusDeReponse] = useState(false);
 
@@ -28,24 +30,23 @@ export default function Capteurs({ state, poids, onIndice }: Props) {
   return (
     <div className={styles.module}>
       <div className={styles.panneaux}>
-        <Panneau titre="BALANCE" className={styles.balance}>
-          <Prompt message="pose les perles sur la balance" />
-          <div className={styles.poids}>{poids ? poids.grams.toFixed(1) : "--.-"} g</div>
+        <Panneau titre={t.capteurs.balance} className={styles.balance}>
+          <Prompt message={t.capteurs.consigne} />
+          <div className={styles.poids}>{poids ? poids.poids.toFixed(1) : "--.-"} g</div>
           <p className={poids?.stable ? styles.stable : styles.instable}>
-            {poids?.stable ? "mesure stable" : "mesure en cours..."}
+            {poids?.stable ? t.capteurs.stable : t.capteurs.enCours}
           </p>
         </Panneau>
 
-        <Panneau titre="JOURNAL DE LUCY" couleur="cyan" className={styles.journal}>
-          {/* TODO : la série couleurs → nombres, à définir avec l'équipe */}
-          <p className={styles.secondaire}>[indice couleurs / nombres à venir]</p>
-          {indice && <p>indice {indice.level} : {indice.text}</p>}
-          {plusDeReponse && <p className={styles.erreur}>plus aucune réponse disponible</p>}
+        <Panneau titre={t.capteurs.journal} couleur="cyan" className={styles.journal}>
+          <p>{t.capteurs.citation}</p>
+          {indice && <p>{t.indice.texte(indice.level, indice.text)}</p>}
+          {plusDeReponse && <p className={styles.erreur}>{t.indice.plusDeReponse}</p>}
         </Panneau>
       </div>
 
       <div>
-        <Button couleur="jaune" onClick={demanderIndice}>INDICE</Button>
+        <Button couleur="jaune" onClick={demanderIndice}>{t.indice.bouton}</Button>
       </div>
 
       <BarreStatut state={state} />

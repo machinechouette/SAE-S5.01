@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Button from "../../components/ui/Button/Button";
 import Panneau from "../../components/ui/Panneau/Panneau";
 import { useMachineAEcrire } from "../../hooks/useMachineAEcrire";
+import { useLangue } from "../../i18n";
 import styles from "./Fins.module.css";
 
 type Couleur = "vert" | "cyan" | "magenta";
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export default function EcranFin({ couleur, lignes, titrePanneau, children, onHopper }: Props) {
+  const { t } = useLangue();
   const { affichees, ligneEnCours, fini } = useMachineAEcrire(lignes, 35, 400);
   const style = { "--couleur-fin": `var(--${couleur})` } as CSSProperties;
 
@@ -36,7 +38,7 @@ export default function EcranFin({ couleur, lignes, titrePanneau, children, onHo
           </Panneau>
           <div>
             <Button couleur={couleur === "magenta" ? "magenta" : "vert"} onClick={onHopper}>
-              QUI ÉTAIT LA VRAIE GRACE HOPPER ?
+              {t.fins.hopper}
             </Button>
           </div>
         </>

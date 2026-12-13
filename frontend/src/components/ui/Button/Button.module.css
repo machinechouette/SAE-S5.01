@@ -8,7 +8,7 @@
   font-size: 24px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  cursor: pointer;
+  cursor: var(--curseur-main);
 
   clip-path: polygon(
     14px 0,

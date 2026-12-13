@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Button from "../../components/ui/Button/Button";
 import Panneau from "../../components/ui/Panneau/Panneau";
+import { useLangue } from "../../i18n";
 import styles from "./Hopper.module.css";
 
 type Props = {
@@ -8,6 +9,8 @@ type Props = {
 };
 
 export default function Hopper({ onRejouer }: Props) {
+  const { t } = useLangue();
+  const h = t.hopper;
   const [envoi, setEnvoi] = useState(false);
 
   async function rejouer() {
@@ -23,32 +26,22 @@ export default function Hopper({ onRejouer }: Props) {
   return (
     <div className={styles.ecran}>
       <div className={styles.panneaux}>
-        <Panneau titre="QUI ÉTAIT LA VRAIE GRACE HOPPER ?" couleur="cyan" className={styles.hopper}>
-          <p className={styles.nom}>Grace Murray Hopper (1906 – 1992)</p>
-          <p>Mathématicienne et officière de la marine américaine, pionnière de la programmation.</p>
-          <p>
-            Elle a programmé l'un des premiers ordinateurs, le Harvard Mark I, et créé l'un des
-            premiers compilateurs, qui traduit du texte proche de l'anglais en instructions pour la machine.
-          </p>
-          <p>Ses travaux ont mené au langage COBOL, encore utilisé aujourd'hui.</p>
-          <p>
-            On lui attribue aussi le mot « bug » : en 1947, son équipe a retrouvé un papillon de nuit
-            coincé dans un ordinateur.
-          </p>
+        <Panneau titre={h.titre} couleur="cyan" className={styles.hopper}>
+          <p className={styles.nom}>{h.nom}</p>
+          {h.paragraphes.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
         </Panneau>
 
-        <Panneau titre="UN VRAI CYBERDECK" className={styles.deck}>
-          <p>Un ordinateur portable fait main, souvent à partir de matériel récupéré.</p>
-          <p>
-            Celui-ci tourne sur un Raspberry Pi 3, des jouets et des manettes détournés :
-            du matériel « obsolète » qui fonctionne encore.
-          </p>
-          <p>Son idée : un appareil qu'on comprend, qu'on répare et qu'on contrôle soi-même.</p>
+        <Panneau titre={h.deckTitre} className={styles.deck}>
+          {h.deck.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
         </Panneau>
       </div>
 
       <div>
-        <Button onClick={rejouer}>{envoi ? "RÉINITIALISATION..." : "REJOUER"}</Button>
+        <Button onClick={rejouer}>{envoi ? h.reinitialisation : h.rejouer}</Button>
       </div>
     </div>
   );

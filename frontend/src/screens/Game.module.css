@@ -9,3 +9,49 @@
   min-width: 0;
   height: 100%;
 }
+
+/* Home button and language switch, top of BIT's column */
+.cadre {
+  position: relative;
+}
+
+.outils {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 146px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 10;
+}
+
+.langues {
+  display: flex;
+  gap: 8px;
+}
+
+.outil {
+  flex: 1;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 2px solid var(--masque);
+  background: var(--fond);
+  color: var(--texte-secondaire);
+  font-family: var(--police-pixel);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.outil:hover,
+.outil:focus-visible {
+  border-color: var(--vert);
+  color: var(--vert);
+  outline: none;
+}
+
+.outil.choisie {
+  border-color: var(--vert);
+  background: var(--vert);
+  color: var(--fond);
+}

@@ -28,6 +28,17 @@ body {
 
 button {
   font-family: inherit;
+  cursor: var(--curseur-main);
+}
+
+/* Custom pixel cursor (#51); text fields keep the text cursor to type */
+html,
+body {
+  cursor: var(--curseur);
+}
+
+input {
+  cursor: text;
 }
 
 /* Old CRT screen: scanlines and dark corners over the whole deck */

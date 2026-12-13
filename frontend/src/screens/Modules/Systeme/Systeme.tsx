@@ -3,6 +3,7 @@ import BarreStatut from "../../../components/game/BarreStatut/BarreStatut";
 import Button from "../../../components/ui/Button/Button";
 import Panneau from "../../../components/ui/Panneau/Panneau";
 import Prompt from "../../../components/ui/Prompt/Prompt";
+import { useLangue } from "../../../i18n";
 import type { GameState, Indice } from "../../../types/game";
 import styles from "./Systeme.module.css";
 
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export default function Systeme({ state, onMotDePasse, onIndice }: Props) {
+  const { t } = useLangue();
   const [valeur, setValeur] = useState("");
   const [erreur, setErreur] = useState(false);
   const [essais, setEssais] = useState(0);
@@ -50,11 +52,9 @@ export default function Systeme({ state, onMotDePasse, onIndice }: Props) {
   return (
     <div className={styles.module}>
       <div className={styles.panneaux}>
-        <Panneau titre="SYSTÈME" className={styles.systeme}>
-          <Prompt message="mot de passe requis" />
-          <p className={styles.consigne}>
-            assemble les cartes des composants pour retrouver le mot de passe
-          </p>
+        <Panneau titre={t.systeme.titre} className={styles.systeme}>
+          <Prompt message={t.systeme.requis} />
+          <p className={styles.consigne}>{t.systeme.consigne}</p>
 
           <form className={styles.saisie} onSubmit={valider}>
             <label htmlFor="mot-de-passe" className={styles.label}>&gt;</label>
@@ -72,19 +72,19 @@ export default function Systeme({ state, onMotDePasse, onIndice }: Props) {
             />
           </form>
 
-          {erreur && <p className={styles.erreur}>accès refusé : mot de passe incorrect</p>}
-          {essais > 0 && <p className={styles.secondaire}>tentatives : {essais}</p>}
+          {erreur && <p className={styles.erreur}>{t.systeme.refuse}</p>}
+          {essais > 0 && <p className={styles.secondaire}>{t.systeme.tentatives(essais)}</p>}
 
           <div className={styles.actions}>
-            <Button onClick={valider}>{envoi ? "VÉRIFICATION..." : "VALIDER"}</Button>
-            <Button couleur="jaune" onClick={demanderIndice}>INDICE</Button>
+            <Button onClick={valider}>{envoi ? t.systeme.verification : t.systeme.valider}</Button>
+            <Button couleur="jaune" onClick={demanderIndice}>{t.indice.bouton}</Button>
           </div>
         </Panneau>
 
-        <Panneau titre="JOURNAL DE LUCY" couleur="cyan" className={styles.journal}>
-          <p>« j'ai protégé le dernier module par le nom de la pionnière qui m'a inspirée. »</p>
-          {indice && <p>indice {indice.level} : {indice.text}</p>}
-          {plusDeReponse && <p className={styles.erreur}>plus aucune réponse disponible</p>}
+        <Panneau titre={t.systeme.journal} couleur="cyan" className={styles.journal}>
+          <p>{t.systeme.citation}</p>
+          {indice && <p>{t.indice.texte(indice.level, indice.text)}</p>}
+          {plusDeReponse && <p className={styles.erreur}>{t.indice.plusDeReponse}</p>}
         </Panneau>
       </div>
 

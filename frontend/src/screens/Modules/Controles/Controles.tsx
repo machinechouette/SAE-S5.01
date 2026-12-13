@@ -3,6 +3,7 @@ import BarreStatut from "../../../components/game/BarreStatut/BarreStatut";
 import Panneau from "../../../components/ui/Panneau/Panneau";
 import Prompt from "../../../components/ui/Prompt/Prompt";
 import { useManette, type Touche } from "../../../hooks/useManette";
+import { useLangue } from "../../../i18n";
 import type { GameState } from "../../../types/game";
 import { bip } from "../../../utils/son";
 import styles from "./Controles.module.css";
@@ -16,14 +17,6 @@ const SONS: Record<Touche, number> = { A: 330, B: 392, X: 494, Y: 587 };
 
 type Etape = "demo" | "joueur" | "erreur" | "manche" | "reussi";
 
-const MESSAGES: Record<Etape, string> = {
-  demo: "observe la séquence",
-  joueur: "reproduis-la sur la manette",
-  erreur: "erreur : la séquence recommence",
-  manche: "correct",
-  reussi: "commandes déverrouillées",
-};
-
 function toucheAuHasard(): Touche {
   return TOUCHES[Math.floor(Math.random() * TOUCHES.length)];
 }
@@ -35,6 +28,7 @@ type Props = {
 };
 
 export default function Controles({ state, onReussi, onErreur }: Props) {
+  const { t } = useLangue();
   const [sequence, setSequence] = useState<Touche[]>(() =>
     Array.from({ length: LONGUEUR_DEPART }, toucheAuHasard)
   );
@@ -101,8 +95,8 @@ export default function Controles({ state, onReussi, onErreur }: Props) {
   return (
     <div className={styles.module}>
       <div className={styles.panneaux}>
-        <Panneau titre="SÉQUENCE" className={styles.sequence}>
-          <Prompt message={MESSAGES[etape]} curseur={etape === "joueur"} />
+        <Panneau titre={t.controles.sequence} className={styles.sequence}>
+          <Prompt message={t.controles.messages[etape]} curseur={etape === "joueur"} />
           <div className={styles.croix}>
             {TOUCHES.map((touche) => (
               <div
@@ -115,21 +109,21 @@ export default function Controles({ state, onReussi, onErreur }: Props) {
           </div>
         </Panneau>
 
-        <Panneau titre="ÉTAT" couleur="cyan" className={styles.etat}>
+        <Panneau titre={t.controles.etat} couleur="cyan" className={styles.etat}>
           <p>
-            longueur <span className={styles.valeur}>{sequence.length} / {LONGUEUR_FINALE}</span>
+            {t.controles.longueur} <span className={styles.valeur}>{sequence.length} / {LONGUEUR_FINALE}</span>
           </p>
           <p>
-            saisie <span className={styles.valeur}>{etape === "joueur" ? `${position} / ${sequence.length}` : "-"}</span>
+            {t.controles.saisie} <span className={styles.valeur}>{etape === "joueur" ? `${position} / ${sequence.length}` : "-"}</span>
           </p>
           <p>
-            manette{" "}
+            {t.controles.manette}{" "}
             <span className={manetteConnectee ? styles.ok : styles.absente}>
-              {manetteConnectee ? "connectée" : "non détectée"}
+              {manetteConnectee ? t.controles.connectee : t.controles.absente}
             </span>
           </p>
           {!manetteConnectee && (
-            <p className={styles.secondaire}>appuie sur un bouton pour la réveiller, ou utilise le clavier (A B X Y)</p>
+            <p className={styles.secondaire}>{t.controles.aide}</p>
           )}
         </Panneau>
       </div>

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Mascotte, { type Humeur } from "../components/game/Mascotte/Mascotte";
 import Prompt from "../components/ui/Prompt/Prompt";
 import { useGame } from "../hooks/useGame";
+import { useLangue, type Langue } from "../i18n";
 import type { GameState, Phase } from "../types/game";
 import styles from "./Game.module.css";
 import Accueil from "./Accueil/Accueil";
@@ -16,8 +17,6 @@ import Controles from "./Modules/Controles/Controles";
 import Donnees from "./Modules/Donnees/Donnees";
 import Systeme from "./Modules/Systeme/Systeme";
 
-// Must match ACTIVE_MODULES in backend/config.py
-const MODULES_ACTIFS = 4;
 const PANIQUE_SECONDES = 120;
 const DUREE_REACTION_MS = 2200;
 
@@ -41,6 +40,9 @@ function humeurDeLaPhase(phase: Phase, restant: number, derniereFin: Humeur): Hu
 }
 
 const FINS: Phase[] = ["FIN_LIBRE", "FIN_FERMEE", "FIN_DEFAITE", "HOPPER"];
+// Phases where the home button is shown (the game is paused, not lost)
+const EN_JEU: Phase[] = ["HUB", "MODULE_1", "MODULE_2", "MODULE_3", "MODULE_4", "MODULE_5"];
+const LANGUES: Langue[] = ["fr", "en"];
 const FINS_HUMEUR: Partial<Record<Phase, Humeur>> = {
   FIN_LIBRE: "libre",
   FIN_FERMEE: "corrompu",
@@ -53,6 +55,8 @@ export default function GameShell() {
     poids,
     usb,
     lancer,
+    nouvellePartie,
+    retourAccueil,
     ouvrirModule,
     reussirControles,
     envoyerMessage,
@@ -62,6 +66,7 @@ export default function GameShell() {
     allerHopper,
     rejouer,
   } = useGame();
+  const { langue, t, changerLangue } = useLangue();
 
   // Short reactions of BIT to the player's answers (correct, wrong, hint).
   // The counter restarts the animation when the same reaction happens twice in a row.
@@ -98,7 +103,9 @@ export default function GameShell() {
     return demanderIndice();
   };
 
-  if (!state) return <Prompt message="connexion au deck..." curseur />;
+  if (!state) return <Prompt message={t.connexion} curseur />;
+
+  const total = state.active_modules.length;
 
   const humeur =
     reaction && !FINS.includes(state.phase)
@@ -108,30 +115,51 @@ export default function GameShell() {
   return (
     <div className={styles.cadre}>
       <div className={styles.ecran}>
-        {ecran(state, {
-          poids, usb, lancer, ouvrirModule, reussirControles, choisir, allerHopper, rejouer,
+        {ecran(state, t.ecranAVenir, {
+          poids, usb, lancer, nouvellePartie, ouvrirModule, reussirControles, choisir, allerHopper, rejouer,
           envoyerMessage: verifier(envoyerMessage),
           envoyerMotDePasse: verifier(envoyerMotDePasse),
           demanderIndice: indice,
           erreurControles: () => reagir("erreur"),
         })}
       </div>
-      <Mascotte humeur={humeur} repares={repares} total={MODULES_ACTIFS} phase={state.phase} />
+      <Mascotte humeur={humeur} repares={repares} total={total} phase={state.phase} />
+
+      <div className={styles.outils}>
+        {EN_JEU.includes(state.phase) && (
+          <button type="button" className={styles.outil} onClick={retourAccueil} title={t.outils.accueilAide}>
+            {t.outils.accueil}
+          </button>
+        )}
+        <div className={styles.langues} role="group" aria-label={t.outils.langueAide}>
+          {LANGUES.map((l) => (
+            <button
+              key={l}
+              type="button"
+              className={`${styles.outil} ${l === langue ? styles.choisie : ""}`}
+              aria-pressed={l === langue}
+              onClick={() => changerLangue(l)}
+            >
+              {l.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
 
-type Actions = Omit<ReturnType<typeof useGame>, "state" | "envoyerPoids"> & {
+type Actions = Omit<ReturnType<typeof useGame>, "state" | "envoyerPoids" | "retourAccueil"> & {
   erreurControles: () => void;
 };
 
-function ecran(state: GameState, a: Actions): ReactNode {
-  const { poids, usb, lancer, ouvrirModule, reussirControles, envoyerMessage, envoyerMotDePasse,
+function ecran(state: GameState, aVenir: (phase: string) => string, a: Actions): ReactNode {
+  const { poids, usb, lancer, nouvellePartie, ouvrirModule, reussirControles, envoyerMessage, envoyerMotDePasse,
     demanderIndice, choisir, allerHopper, rejouer, erreurControles } = a;
 
   switch (state.phase) {
     case "ACCUEIL":
-      return <Accueil onLancer={lancer} />;
+      return <Accueil state={state} onLancer={lancer} onNouvellePartie={nouvellePartie} />;
     case "HUB":
       return <Hub state={state} onOuvrirModule={ouvrirModule} />;
     case "MODULE_1":
@@ -149,10 +177,10 @@ function ecran(state: GameState, a: Actions): ReactNode {
     case "FIN_FERMEE":
       return <FinFermee onHopper={allerHopper} />;
     case "FIN_DEFAITE":
-      return <Defaite onHopper={allerHopper} />;
+      return <Defaite modules={state.active_modules} onHopper={allerHopper} />;
     case "HOPPER":
       return <Hopper onRejouer={rejouer} />;
     default:
-      return <Prompt message={`${state.phase} : écran à venir`} curseur />;
+      return <Prompt message={aVenir(state.phase)} curseur />;
   }
 }

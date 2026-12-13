@@ -3,6 +3,7 @@ import BarreStatut from "../../../components/game/BarreStatut/BarreStatut";
 import Button from "../../../components/ui/Button/Button";
 import Panneau from "../../../components/ui/Panneau/Panneau";
 import Prompt from "../../../components/ui/Prompt/Prompt";
+import { useLangue } from "../../../i18n";
 import type { CleUsb, GameState } from "../../../types/game";
 import styles from "./Donnees.module.css";
 
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export default function Donnees({ state, usb, onReponse }: Props) {
+  const { t } = useLangue();
   const [ouvert, setOuvert] = useState<string | null>(null);
   const [reponse, setReponse] = useState("");
   const [erreur, setErreur] = useState(false);
@@ -40,11 +42,11 @@ export default function Donnees({ state, usb, onReponse }: Props) {
   return (
     <div className={styles.module}>
       <div className={styles.panneaux}>
-        <Panneau titre="CLÉ USB" className={styles.cle}>
+        <Panneau titre={t.donnees.cle} className={styles.cle}>
           {usb ? (
             <>
-              <Prompt message={`usb --liste ${usb.label}`} />
-              {usb.fichiers.length === 0 && <p className={styles.secondaire}>aucun fichier</p>}
+              <Prompt message={t.donnees.liste(usb.label)} />
+              {usb.fichiers.length === 0 && <p className={styles.secondaire}>{t.donnees.aucunFichier}</p>}
               <ul className={styles.fichiers}>
                 {usb.fichiers.map((f) => (
                   <li key={f.nom}>
@@ -60,24 +62,24 @@ export default function Donnees({ state, usb, onReponse }: Props) {
               </ul>
             </>
           ) : (
-            <Prompt message="insère une clé usb" curseur />
+            <Prompt message={t.donnees.insere} curseur />
           )}
         </Panneau>
 
-        <Panneau titre="FICHIER" couleur="cyan" className={styles.lecteur}>
+        <Panneau titre={t.donnees.fichier} couleur="cyan" className={styles.lecteur}>
           {fichier ? (
             <>
               <p className={styles.nom}>{fichier.nom}</p>
               <pre className={styles.contenu}>{fichier.contenu}</pre>
             </>
           ) : (
-            <p className={styles.secondaire}>{usb ? "sélectionne un fichier" : "en attente d'une clé"}</p>
+            <p className={styles.secondaire}>{usb ? t.donnees.selectionne : t.donnees.attente}</p>
           )}
         </Panneau>
       </div>
 
       <form className={styles.saisie} onSubmit={envoyer}>
-        <label htmlFor="dechiffrer" className={styles.label}>&gt; déchiffrer :</label>
+        <label htmlFor="dechiffrer" className={styles.label}>{t.donnees.dechiffrer}</label>
         <input
           id="dechiffrer"
           className={styles.champ}
@@ -89,8 +91,8 @@ export default function Donnees({ state, usb, onReponse }: Props) {
           autoComplete="off"
           spellCheck={false}
         />
-        <Button onClick={envoyer}>VALIDER</Button>
-        {erreur && <span className={styles.erreur}>message incorrect</span>}
+        <Button onClick={envoyer}>{t.donnees.valider}</Button>
+        {erreur && <span className={styles.erreur}>{t.donnees.incorrect}</span>}
       </form>
 
       <BarreStatut state={state} />

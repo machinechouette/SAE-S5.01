@@ -29,7 +29,7 @@
   color: var(--texte);
   background: transparent;
   border: 1px solid transparent;
-  cursor: pointer;
+  cursor: var(--curseur-main);
 }
 
 .fichier:hover,

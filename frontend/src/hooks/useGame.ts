@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLangue } from "../i18n";
 import type { CleUsb, GameState, Indice, Poids } from "../types/game";
 
 async function post<T>(path: string, body?: unknown): Promise<T> {
@@ -15,6 +16,7 @@ export function useGame() {
     const [state, setState] = useState<GameState | null>(null);
     const [poids, setPoids] = useState<Poids | null>(null);
     const [usb, setUsb] = useState<CleUsb | null>(null);
+    const { langue } = useLangue();
 
     useEffect(() => {
         let ws: WebSocket;
@@ -48,13 +50,16 @@ export function useGame() {
         state,
         poids,
         usb,
+        // Also resumes a paused game
         lancer: () => post<GameState>("game/start"),
+        nouvellePartie: () => post<GameState>("game/new"),
+        retourAccueil: () => post<GameState>("game/home"),
         ouvrirModule: () => post<GameState>("game/module"),
         reussirControles: () => post<GameState>("game/controls"),
-        envoyerPoids: (grams: number, stable = true) => post<GameState>("game/weight", { grams, stable }),
+        envoyerPoids: (poids: number, stable = true) => post<GameState>("game/weight", { poids, stable }),
         envoyerMessage: (value: string) => post<GameState>("game/message", { value }),
         envoyerMotDePasse: (value: string) => post<GameState>("game/password", { value }),
-        demanderIndice: () => post<Indice>("game/hint"),
+        demanderIndice: () => post<Indice>(`game/hint?lang=${langue}`),
         choisir: (accept: boolean) => post<GameState>("game/choice", { accept }),
         allerHopper: () => post<GameState>("game/hopper"),
         rejouer: () => post<GameState>("admin/reset"),
