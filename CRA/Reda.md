@@ -30,3 +30,6 @@ Semaine du 23/11/2026 au 29/11/2026 :
 
 Semaine du 30/11/2026 au 06/12/2026 :
  - Création, rédaction et assignation des Issues GitHub pour le périmètre architecture distribuée, MQTT, déploiement Raspberry Pi 3 et tests de charge, avec catégorisation par labels.
+
+Semaine du 07/12/2026 au 13/12/2026 :
+ - Participation au deuxième point d'avancement avec l'enseignante en charge de la communication.
