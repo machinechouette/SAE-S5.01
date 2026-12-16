@@ -55,6 +55,10 @@ Semaine du 22/11/2026 au 29/11/2026 :
 Semaine du 30/11/2026 au 06/12/2026 :
 
 - Mise à jour des tests du moteur : nouveau dossier backend/tests avec 27 tests (au lieu de 17 tests qui ne passaient plus), proposés par une pull request.
-- Rédaction du wiki.
+- Rédaction de la page d'accueil du wiki
 
 Semaine du 07/12/2026 au 13/12/2026 :
+
+- Rédaction du reste du wiki
+
+Semaine du 14/12/2026 au 20/12/2026 :
