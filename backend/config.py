@@ -77,6 +77,25 @@ HINT_TEXTS = {
     },
 }
 
+# Lucy's message: one fragment revealed per repaired module (GDD 2.2), shown in the hub.
+# Proposals to review with the team (#22), then to move to the database (#16).
+MESSAGE_FRAGMENTS = {
+    "fr": {
+        1: "si tu lis ceci, c'est que tu as rallumé mon deck.",
+        2: "arasaka veut en faire un produit fermé, vendu en série et jeté chaque année.",
+        3: "je l'ai démonté pour qu'il reste à ceux qui prennent le temps de le comprendre.",
+        4: "il est presque libre. ce qu'il deviendra, c'est toi qui le choisis.",
+        5: "Fragment à écrire",
+    },
+    "en": {
+        1: "if you are reading this, you have switched my deck back on.",
+        2: "arasaka wants to turn it into a closed product, mass-produced and thrown away every year.",
+        3: "i took it apart so that it stays with those who take the time to understand it.",
+        4: "it is almost free. what it becomes is up to you.",
+        5: "Fragment to write",
+    },
+}
+
 MQTT_HOST = "localhost"
 MQTT_PORT = 1883
 TOPIC_WEIGHT = "cyberdeck/module2/poids"

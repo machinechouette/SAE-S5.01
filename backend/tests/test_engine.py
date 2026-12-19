@@ -377,3 +377,31 @@ def test_usb_watcher_drops_the_windows_bom(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "FAKE_USB_DIR", str(tmp_path))
     keys = [k for k in UsbWatcher().scan() if k["label"] == "LUCY_01"]
     assert keys[0]["fichiers"][0]["contenu"] == "VRXV OH FODYLHU"
+
+
+def test_each_repaired_module_reveals_a_fragment_of_lucys_message(clock):
+    g = GameEngine(active_modules=ALL_MODULES, clock=clock)
+    g.start()
+    assert g.full_state()["fragments"] == {"fr": [], "en": []}
+    g.open_module()
+    g.on_controls_success()
+    repair_weight(g, clock)
+    fragments = g.full_state()["fragments"]
+    assert fragments["fr"] == [config.MESSAGE_FRAGMENTS["fr"][1], config.MESSAGE_FRAGMENTS["fr"][2]]
+    assert fragments["en"] == [config.MESSAGE_FRAGMENTS["en"][1], config.MESSAGE_FRAGMENTS["en"][2]]
+
+
+def test_fragments_stay_when_paused_and_go_with_a_new_game(clock):
+    g = GameEngine(active_modules=("MODULE_1", "MODULE_2"), clock=clock)
+    g.start()
+    g.open_module()
+    g.on_controls_success()
+    g.go_home()
+    assert len(g.full_state()["fragments"]["fr"]) == 1
+    g.new_game()
+    assert g.full_state()["fragments"]["fr"] == []
+
+
+def test_every_module_has_a_fragment_in_every_language():
+    for lang in config.LANGUAGES:
+        assert set(config.MESSAGE_FRAGMENTS[lang]) == {1, 2, 3, 4, 5}
