@@ -2,9 +2,10 @@
 
 Run: uvicorn main:app --reload, then open http://localhost:8000/docs
 
-TODO:
-- listen to the button and joystick topics (format to agree with Reda, see simulator.py)
-- admin PIN on the /api/admin routes
+Hardware test: GET /api/admin/hardware shows the MQTT link, the last weight and the USB keys,
+POST /api/admin/leds plays every LED order once (checklist in README.md).
+
+TODO: admin PIN on the /api/admin routes
 """
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
@@ -29,7 +30,12 @@ def on_mqtt_weight(grams: float, stable: bool):
     # On insère l'action dans la boucle asynchrone pour mettre à jour le jeu et déclencher le broadcast WebSocket
     asyncio.create_task(handle_weight(grams, stable))
 
-mqtt_client = MqttClient(on_mqtt_weight)
+def on_mqtt_input(event: dict):
+    # Push button / joystick: forwarded as is, the screens decide what it does
+    asyncio.create_task(send_all({"event": "input", "data": event}))
+
+
+mqtt_client = MqttClient(on_mqtt_weight, on_mqtt_input)
 
 
 async def send_all(message: dict):
@@ -207,6 +213,31 @@ async def choice(body: Choice):
 @app.post("/api/game/hopper")
 async def hopper():
     return await run(game.go_to_hopper)
+
+
+@app.get("/api/admin/hardware")
+async def hardware_status():
+    # Diagnosis for the hardware test: is the board talking, which keys are seen
+    keys = await asyncio.to_thread(usb_watcher.scan)
+    return {
+        "mqtt": mqtt_client.status(),
+        "usb": [{"label": k["label"], "fichiers": [f["nom"] for f in k["fichiers"]]} for k in keys],
+        "module_2": {"cible_g": config.TARGET_WEIGHT_G, "tolerance_g": config.WEIGHT_TOLERANCE_G,
+                     "stable_s": config.STABLE_SECONDS},
+    }
+
+
+@app.post("/api/admin/leds")
+async def leds_test():
+    # Sends every feedback order, one per second: green, gauge 0 to 4, red, then gauge back
+    if not mqtt_client.connected:
+        raise HTTPException(503, "MQTT not connected")
+    orders = [("succes", None)] + [("jauge", n) for n in range(5)] + [("defaite", None)]
+    for kind, value in orders:
+        mqtt_client.publish_feedback(kind, value)
+        await asyncio.sleep(1)
+    mqtt_client.publish_feedback("jauge", len(game.repaired))
+    return {"envoyes": len(orders) + 1}
 
 
 @app.post("/api/admin/reset")

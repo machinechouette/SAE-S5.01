@@ -1,6 +1,6 @@
 [Unit]
 Description=Cyberdeck backend (FastAPI)
-# Mosquitto first: the backend does not reconnect if the broker starts after it
+# Mosquitto first (the backend also reconnects on its own if the broker starts later)
 After=network-online.target mosquitto.service
 Wants=network-online.target mosquitto.service
 
@@ -9,6 +9,8 @@ User=__USER__
 WorkingDirectory=__PROJECT_DIR__/backend
 ExecStart=__PROJECT_DIR__/backend/.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000
 Environment=PYTHONUNBUFFERED=1
+# Hardware values can be changed here without touching the code (see backend/config.py), e.g.:
+#Environment=CYBERDECK_TARGET_WEIGHT_G=12.0
 Restart=always
 RestartSec=3
 
