@@ -14,7 +14,7 @@ Commands:
   j <dir>      move the joystick: haut, bas, gauche, droite
   q            quit
 
-TODO: agree with Reda on the button / joystick topics and payloads (proposal below).
+Topics and payloads: see config.py (same contract as the real board).
 """
 
 import json
@@ -25,9 +25,9 @@ import paho.mqtt.client as mqtt
 
 import config
 
-TOPIC_BUTTON = "cyberdeck/bouton"  # {"appui": true}
-TOPIC_JOYSTICK = "cyberdeck/joystick"  # {"direction": "haut" | "bas" | "gauche" | "droite"}
-DIRECTIONS = ("haut", "bas", "gauche", "droite")
+TOPIC_BUTTON = config.TOPIC_BUTTON
+TOPIC_JOYSTICK = config.TOPIC_JOYSTICK
+DIRECTIONS = config.JOYSTICK_DIRECTIONS
 STREAM_PERIOD_S = 0.5
 
 scale = {"grams": 0.0, "stable": True}
@@ -99,7 +99,7 @@ def handle(command: str, client: mqtt.Client) -> bool:
         client.publish(TOPIC_JOYSTICK, json.dumps({"direction": args[0]}))
         print(f"joystick : {args[0]}")
     else:
-        print(__doc__.split("Commands:")[1].split("TODO")[0].rstrip())
+        print(__doc__.split("Commands:")[1].split("Topics")[0].rstrip())
     return True
 
 

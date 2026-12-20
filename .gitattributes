@@ -1,0 +1,8 @@
+# Scripts run on the Raspberry Pi / macOS must keep LF line endings (#10)
+*.sh text eol=lf
+*.service text eol=lf
+*.desktop text eol=lf
+*.conf text eol=lf
+*.command text eol=lf
+# Windows launcher
+*.bat text eol=crlf

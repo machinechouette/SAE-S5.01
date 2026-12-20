@@ -13,6 +13,8 @@ const fr = {
     accueil: "⌂ ACCUEIL",
     accueilAide: "revenir à l'écran d'accueil (la partie est mise en pause)",
     langueAide: "changer de langue",
+    musique: "♪ MUSIQUE",
+    musiqueAide: "couper ou remettre la musique",
   },
 
   accueil: {
@@ -191,6 +193,8 @@ const en: Textes = {
     accueil: "⌂ HOME",
     accueilAide: "back to the home screen (the game is paused)",
     langueAide: "change language",
+    musique: "♪ MUSIC",
+    musiqueAide: "turn the music off or on",
   },
 
   accueil: {

@@ -1,7 +1,24 @@
 """Backend settings.
 
-TODO: read from environment variables / the database instead of hard-coded values.
+The hardware values can be changed without touching the code, with environment variables
+(e.g. on the day of the hardware test: set CYBERDECK_TARGET_WEIGHT_G=13.5).
+
+TODO: move the texts and solutions to the database (#16).
 """
+import os
+
+
+def _env(name: str, default, cast=str):
+    """Value of the CYBERDECK_<name> environment variable, or the default."""
+    value = os.environ.get(f"CYBERDECK_{name}")
+    if value is None:
+        return default
+    try:
+        return cast(value.replace(",", ".") if cast is float else value)
+    except ValueError:
+        print(f"CYBERDECK_{name}={value!r} ignored, using {default!r}")
+        return default
+
 
 TIMER_SECONDS = 20 * 60
 MAX_ANSWERS = 2
@@ -11,9 +28,9 @@ PASSWORD = "HOPPER"
 ACTIVE_MODULES = ("MODULE_1", "MODULE_2", "MODULE_3", "MODULE_4")
 
 # Module 2 - provisional values, to adjust after weighing the beads
-TARGET_WEIGHT_G = 12.0
-WEIGHT_TOLERANCE_G = 1.0
-STABLE_SECONDS = 2.0
+TARGET_WEIGHT_G = _env("TARGET_WEIGHT_G", 12.0, float)
+WEIGHT_TOLERANCE_G = _env("WEIGHT_TOLERANCE_G", 1.0, float)
+STABLE_SECONDS = _env("STABLE_SECONDS", 2.0, float)
 
 # Module 3 - provisional answer, to replace once the coded message is written with the team
 DECODED_MESSAGE = "SOUS LE CLAVIER"
@@ -77,9 +94,17 @@ HINT_TEXTS = {
     },
 }
 
-MQTT_HOST = "localhost"
-MQTT_PORT = 1883
-TOPIC_WEIGHT = "cyberdeck/module2/poids"
-TOPIC_FEEDBACK = "cyberdeck/feedback"
+MQTT_HOST = _env("MQTT_HOST", "localhost")
+MQTT_PORT = _env("MQTT_PORT", 1883, int)
+# Contract with the board (wiki page "API et messages"):
+TOPIC_WEIGHT = "cyberdeck/module2/poids"  # board -> backend: {"poids": 12.3, "stable": true}
+TOPIC_BUTTON = "cyberdeck/bouton"  # board -> backend: {"appui": true}
+TOPIC_JOYSTICK = "cyberdeck/joystick"  # board -> backend: {"direction": "haut" | "bas" | "gauche" | "droite"}
+TOPIC_FEEDBACK = "cyberdeck/feedback"  # backend -> board: {"action": "succes" | "defaite" | "jauge", "valeur": n}
+JOYSTICK_DIRECTIONS = ("haut", "bas", "gauche", "droite")
+# Same button / joystick event received again within this delay = contact bounce, ignored
+DEBOUNCE_SECONDS = 0.15
+# No weight message for this long while module 2 is open = the scale is probably off
+WEIGHT_SILENCE_SECONDS = 5.0
 
 DB_PATH = "cyberdeck.sqlite3"
