@@ -3,6 +3,7 @@ import Mascotte, { type Humeur } from "../components/game/Mascotte/Mascotte";
 import Prompt from "../components/ui/Prompt/Prompt";
 import { useGame } from "../hooks/useGame";
 import { useLangue, type Langue } from "../i18n";
+import { activerMusique, jouerMusique, musiqueActive, pisteDeLaPhase } from "../utils/musique";
 import type { GameState, Phase } from "../types/game";
 import styles from "./Game.module.css";
 import Accueil from "./Accueil/Accueil";
@@ -67,6 +68,17 @@ export default function GameShell() {
     rejouer,
   } = useGame();
   const { langue, t, changerLangue } = useLangue();
+
+  // Background music: one track per stage of the game, switched with a crossfade
+  const [musique, setMusique] = useState(musiqueActive);
+  const piste = state ? pisteDeLaPhase(state.phase, state.remaining_s) : null;
+  useEffect(() => {
+    jouerMusique(piste?.nom ?? null, piste?.transposition);
+  }, [piste?.nom, piste?.transposition]);
+  const basculerMusique = () => {
+    activerMusique(!musique);
+    setMusique(!musique);
+  };
 
   // Short reactions of BIT to the player's answers (correct, wrong, hint).
   // The counter restarts the animation when the same reaction happens twice in a row.
@@ -144,6 +156,15 @@ export default function GameShell() {
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          className={`${styles.outil} ${musique ? styles.choisie : ""}`}
+          aria-pressed={musique}
+          onClick={basculerMusique}
+          title={t.outils.musiqueAide}
+        >
+          {t.outils.musique}
+        </button>
       </div>
     </div>
   );

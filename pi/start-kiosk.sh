@@ -22,4 +22,5 @@ exec "$BROWSER" \
     --no-first-run \
     --disable-session-crashed-bubble \
     --check-for-update-interval=31536000 \
+    --autoplay-policy=no-user-gesture-required \
     "$URL"
