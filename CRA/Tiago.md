@@ -62,3 +62,7 @@ Semaine du 07/12/2026 au 13/12/2026 :
 - Rédaction du reste du wiki
 
 Semaine du 14/12/2026 au 20/12/2026 :
+
+- Mise en place des tests du frontend avec Vitest et React Testing Library, et du rapport de couverture (npm run coverage).
+- Écriture de 78 tests frontend : utilitaires et hooks (chrono, sons, manette, connexion au backend), traduction FR/EN, composants (Prompt, Button, Panneau, barre de statut, mascotte), écrans des modules 1 à 4, accueil, hub, choix éthique, fins, Grace Hopper et écran principal.
+- Pull request #72 vers main, en attente de relecture (ferme l'issue #12).
