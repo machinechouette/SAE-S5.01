@@ -75,3 +75,15 @@ Semaine du 07/12/2026 au 13/12/2026 :
  - Mise à jour des dépendances de développement du frontend pour corriger les 4 alertes de sécurité de Dependabot, en gardant les informations du package-lock nécessaires à l'installation sur le Raspberry Pi.
  - Tests : 13 nouveaux tests du moteur (pause et reprise, nouvelle partie, langue des indices, modules actifs, fichiers USB), soit 40 tests au total ; test de la reconnexion MQTT avec un vrai Mosquitto arrêté puis relancé ; partie complète jouée automatiquement dans Chrome (30 vérifications : retour à l'accueil, reprise, passage en anglais, curseur, nouvelle partie).
  - Mise à jour du Wiki (pages API et Tests) et du README du backend avec les nouvelles routes et l'état de la partie.
+
+Semaine du 14/12/2026 au 20/12/2026 :
+
+ - Préparation du backend pour le test avec le matériel (#2) : réception du bouton et du joystick de la carte par MQTT, avec anti-rebond, puis envoi en direct aux écrans par le WebSocket. Les ordres envoyés aux LEDs sont maintenant garantis même si le Wi-Fi perd un paquet (QoS 1).
+ - Lecture du poids plus tolérante, pour fonctionner avec une première version du programme de la carte : le message est accepté en JSON ou sous forme d'un simple nombre, et les valeurs invalides ou illisibles sont ignorées et comptées.
+ - Outils pour le jour du test : une route de diagnostic (/api/admin/hardware) qui montre l'état de la connexion MQTT, le dernier poids reçu et les clés USB détectées, et une route (/api/admin/leds) qui envoie tous les ordres des LEDs un par un. Le poids cible, la tolérance, la durée de stabilité et l'adresse de Mosquitto se règlent par des variables d'environnement, sans modifier le code.
+ - Rédaction dans le README du backend du format des messages MQTT entre la carte et le backend, et d'une liste d'étapes à suivre pour le test. Il reste à faire ce test avec la vraie carte.
+ - Fins de ligne Linux imposées aux scripts du Raspberry Pi avec un fichier .gitattributes (#10), pour qu'ils ne soient plus convertis au format Windows.
+ - Fragments du message de Lucy (#17) : chaque module réparé révèle un fragment, en français et en anglais, envoyé avec l'état de la partie. Ce travail est en ligne sur une branche séparée, pas encore fusionnée dans main. Les textes sont à relire en équipe (#22) et l'affichage dans le hub reste à faire (#18).
+ - Musique d'ambiance (#56) : neuf pistes originales de style chiptune, jouées directement par le navigateur sans fichier audio ni droits d'auteur, pour l'accueil, le hub, les modules (une tonalité par module), les deux dernières minutes, le choix éthique, les trois fins et l'écran Grace Hopper. Les pistes s'enchaînent en fondu, et un bouton MUSIQUE permet de la couper, avec un choix gardé en mémoire.
+ - Mise à jour de Vite (8.4.4) pour corriger une alerte de sécurité critique de Dependabot sur le serveur de développement.
+ - Tests : 19 nouveaux tests sur les messages MQTT (poids, bouton, joystick), soit 59 tests du backend dans main, tous réussis, et 3 autres sur la branche des fragments.
