@@ -50,6 +50,17 @@ const fr = {
     plusDeReponse: "plus aucune réponse disponible",
   },
 
+  moduleRepare: {
+    titre: "MODULE RÉPARÉ",
+    module: (numero: string, nom: string) => `${numero} ${nom}`,
+    lignes: (repares: number, total: number) => [
+      "diagnostic : OK",
+      "fragment du message de Lucy récupéré",
+      `modules réparés : ${repares} / ${total}`,
+    ],
+    continuer: "CONTINUER",
+  },
+
   controles: {
     sequence: "SÉQUENCE",
     etat: "ÉTAT",
@@ -228,6 +239,17 @@ const en: Textes = {
     bouton: "HINT",
     texte: (niveau: number, texte: string) => `hint ${niveau}: ${texte}`,
     plusDeReponse: "no answers left",
+  },
+
+  moduleRepare: {
+    titre: "MODULE REPAIRED",
+    module: (numero: string, nom: string) => `${numero} ${nom}`,
+    lignes: (repares: number, total: number) => [
+      "diagnostic: OK",
+      "fragment of Lucy's message recovered",
+      `repaired modules: ${repares} / ${total}`,
+    ],
+    continuer: "CONTINUE",
   },
 
   controles: {

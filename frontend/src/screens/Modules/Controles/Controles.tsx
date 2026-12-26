@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import BarreStatut from "../../../components/game/BarreStatut/BarreStatut";
+import Indice from "../../../components/game/Indice/Indice";
+import Button from "../../../components/ui/Button/Button";
 import Panneau from "../../../components/ui/Panneau/Panneau";
 import Prompt from "../../../components/ui/Prompt/Prompt";
+import { useIndice } from "../../../hooks/useIndice";
 import { useManette, type Touche } from "../../../hooks/useManette";
 import { useLangue } from "../../../i18n";
-import type { GameState } from "../../../types/game";
+import type { GameState, Indice as TypeIndice } from "../../../types/game";
 import { bip } from "../../../utils/son";
 import styles from "./Controles.module.css";
 
@@ -23,12 +26,14 @@ function toucheAuHasard(): Touche {
 
 type Props = {
   state: GameState;
+  onIndice: () => Promise<TypeIndice>;
   onReussi?: () => void;
   onErreur?: () => void;
 };
 
-export default function Controles({ state, onReussi, onErreur }: Props) {
+export default function Controles({ state, onIndice, onReussi, onErreur }: Props) {
   const { t } = useLangue();
+  const { indice, plusDeReponse, demander } = useIndice(onIndice);
   const [sequence, setSequence] = useState<Touche[]>(() =>
     Array.from({ length: LONGUEUR_DEPART }, toucheAuHasard)
   );
@@ -125,6 +130,10 @@ export default function Controles({ state, onReussi, onErreur }: Props) {
           {!manetteConnectee && (
             <p className={styles.secondaire}>{t.controles.aide}</p>
           )}
+          <div className={styles.indice}>
+            <Indice indice={indice} plusDeReponse={plusDeReponse} />
+            <Button couleur="jaune" onClick={demander}>{t.indice.bouton}</Button>
+          </div>
         </Panneau>
       </div>
 

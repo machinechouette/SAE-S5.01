@@ -117,6 +117,24 @@ describe("Game", () => {
     expect(screen.getByText("module réparé !")).toBeInTheDocument();
   });
 
+  it("affiche l'écran « module réparé » puis revient au hub", async () => {
+    jouer(etat({ phase: "MODULE_3", modules: { "1": "repaired", "2": "repaired", "3": "active", "4": "locked", "5": "locked" } }));
+    const { rerender } = rendre(<Game />);
+    jouer(etat({ phase: "HUB", modules: { "1": "repaired", "2": "repaired", "3": "repaired", "4": "locked", "5": "locked" } }));
+    rerender(<Game />);
+    expect(screen.getByText("MODULE RÉPARÉ")).toBeInTheDocument();
+    expect(screen.getByText("03 données")).toBeInTheDocument();
+    expect(screen.queryByText("OUVRIR LE MODULE")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "CONTINUER" }));
+    expect(screen.getByText("OUVRIR LE MODULE")).toBeInTheDocument();
+  });
+
+  it("n'affiche pas « module réparé » en reprenant une partie déjà commencée", () => {
+    jouer(etat({ phase: "HUB", modules: { "1": "repaired", "2": "locked", "3": "locked", "4": "locked", "5": "locked" } }));
+    rendre(<Game />);
+    expect(screen.queryByText("MODULE RÉPARÉ")).not.toBeInTheDocument();
+  });
+
   it("BIT réagit à un mauvais mot de passe puis se calme", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const a = jouer(etat({ phase: "MODULE_4" }));

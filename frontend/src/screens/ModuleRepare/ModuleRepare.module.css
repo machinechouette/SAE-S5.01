@@ -1,0 +1,29 @@
+.ecran {
+  height: 100%;
+  padding: 34px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.panneau {
+  width: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 36px 32px 32px;
+  font-size: 22px;
+}
+
+.module {
+  margin: 0 0 8px;
+  font-size: var(--taille-geante);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--vert);
+  text-shadow: 0 0 14px var(--vert);
+}
+
+.action {
+  margin-top: 12px;
+}

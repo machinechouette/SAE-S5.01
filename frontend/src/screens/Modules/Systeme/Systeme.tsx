@@ -1,16 +1,18 @@
 import { useState, type FormEvent } from "react";
 import BarreStatut from "../../../components/game/BarreStatut/BarreStatut";
+import Indice from "../../../components/game/Indice/Indice";
+import { useIndice } from "../../../hooks/useIndice";
 import Button from "../../../components/ui/Button/Button";
 import Panneau from "../../../components/ui/Panneau/Panneau";
 import Prompt from "../../../components/ui/Prompt/Prompt";
 import { useLangue } from "../../../i18n";
-import type { GameState, Indice } from "../../../types/game";
+import type { GameState, Indice as TypeIndice } from "../../../types/game";
 import styles from "./Systeme.module.css";
 
 type Props = {
   state: GameState;
   onMotDePasse: (valeur: string) => Promise<GameState>;
-  onIndice: () => Promise<Indice>;
+  onIndice: () => Promise<TypeIndice>;
 };
 
 export default function Systeme({ state, onMotDePasse, onIndice }: Props) {
@@ -19,8 +21,7 @@ export default function Systeme({ state, onMotDePasse, onIndice }: Props) {
   const [erreur, setErreur] = useState(false);
   const [essais, setEssais] = useState(0);
   const [envoi, setEnvoi] = useState(false);
-  const [indice, setIndice] = useState<Indice | null>(null);
-  const [plusDeReponse, setPlusDeReponse] = useState(false);
+  const { indice, plusDeReponse, demander } = useIndice(onIndice);
 
   async function valider(e?: FormEvent) {
     e?.preventDefault();
@@ -37,15 +38,6 @@ export default function Systeme({ state, onMotDePasse, onIndice }: Props) {
       setErreur(true);
     } finally {
       setEnvoi(false);
-    }
-  }
-
-  async function demanderIndice() {
-    try {
-      setIndice(await onIndice());
-      setPlusDeReponse(false);
-    } catch {
-      setPlusDeReponse(true);
     }
   }
 
@@ -77,14 +69,13 @@ export default function Systeme({ state, onMotDePasse, onIndice }: Props) {
 
           <div className={styles.actions}>
             <Button onClick={valider}>{envoi ? t.systeme.verification : t.systeme.valider}</Button>
-            <Button couleur="jaune" onClick={demanderIndice}>{t.indice.bouton}</Button>
+            <Button couleur="jaune" onClick={demander}>{t.indice.bouton}</Button>
           </div>
         </Panneau>
 
         <Panneau titre={t.systeme.journal} couleur="cyan" className={styles.journal}>
           <p>{t.systeme.citation}</p>
-          {indice && <p>{t.indice.texte(indice.level, indice.text)}</p>}
-          {plusDeReponse && <p className={styles.erreur}>{t.indice.plusDeReponse}</p>}
+          <Indice indice={indice} plusDeReponse={plusDeReponse} />
         </Panneau>
       </div>
 
