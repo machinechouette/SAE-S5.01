@@ -28,7 +28,7 @@ describe("Controles (module 1)", () => {
   });
 
   it("montre d'abord la séquence, puis laisse le joueur la reproduire", () => {
-    rendre(<Controles state={state} />);
+    rendre(<Controles state={state} onIndice={vi.fn()} />);
     expect(screen.getByText(/observe la séquence/)).toBeInTheDocument();
     finirLaDemo(3);
     expect(screen.getByText(/reproduis-la sur la manette/)).toBeInTheDocument();
@@ -37,14 +37,14 @@ describe("Controles (module 1)", () => {
 
   it("ignore les touches pendant la démonstration", () => {
     const onErreur = vi.fn();
-    rendre(<Controles state={state} onErreur={onErreur} />);
+    rendre(<Controles state={state} onIndice={vi.fn()} onErreur={onErreur} />);
     appuyer("b");
     expect(onErreur).not.toHaveBeenCalled();
   });
 
   it("signale une mauvaise touche et recommence la séquence", () => {
     const onErreur = vi.fn();
-    rendre(<Controles state={state} onErreur={onErreur} />);
+    rendre(<Controles state={state} onIndice={vi.fn()} onErreur={onErreur} />);
     finirLaDemo(3);
     appuyer("b");
     expect(onErreur).toHaveBeenCalledOnce();
@@ -55,7 +55,7 @@ describe("Controles (module 1)", () => {
   });
 
   it("allonge la séquence après chaque manche réussie", () => {
-    rendre(<Controles state={state} />);
+    rendre(<Controles state={state} onIndice={vi.fn()} />);
     finirLaDemo(3);
     appuyer("a");
     appuyer("a");
@@ -67,7 +67,7 @@ describe("Controles (module 1)", () => {
 
   it("déverrouille les commandes quand la séquence de 8 est réussie", () => {
     const onReussi = vi.fn();
-    rendre(<Controles state={state} onReussi={onReussi} />);
+    rendre(<Controles state={state} onIndice={vi.fn()} onReussi={onReussi} />);
     for (let longueur = 3; longueur <= 8; longueur++) {
       finirLaDemo(longueur);
       for (let i = 0; i < longueur; i++) appuyer("a");
@@ -77,8 +77,16 @@ describe("Controles (module 1)", () => {
     expect(screen.getByText(/commandes déverrouillées/)).toBeInTheDocument();
   });
 
+  it("affiche l'indice demandé", async () => {
+    const onIndice = vi.fn().mockResolvedValue({ level: 1, text: "compte les touches", answers_left: 2 });
+    rendre(<Controles state={state} onIndice={onIndice} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "INDICE" })));
+    expect(onIndice).toHaveBeenCalledOnce();
+    expect(screen.getByText("indice 1 : compte les touches")).toBeInTheDocument();
+  });
+
   it("indique qu'aucune manette n'est branchée", () => {
-    rendre(<Controles state={state} />);
+    rendre(<Controles state={state} onIndice={vi.fn()} />);
     expect(screen.getByText("non détectée")).toBeInTheDocument();
   });
 });

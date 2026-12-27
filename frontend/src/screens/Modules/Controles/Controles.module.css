@@ -8,7 +8,7 @@
 
 .panneaux { flex: 1; display: flex; gap: 22px; }
 .sequence { flex: 1; display: flex; flex-direction: column; }
-.etat     { width: 330px; }
+.etat     { width: 330px; display: flex; flex-direction: column; }
 
 .etat p {
   margin: 0 0 14px;
@@ -22,6 +22,9 @@
 .ok         { color: var(--vert); }
 .absente    { color: var(--magenta); }
 .etat p.secondaire { display: block; color: var(--texte-secondaire); font-size: 16px; }
+
+.indice { margin-top: auto; }
+.etat .indice p { display: block; font-size: 18px; }
 
 .croix {
   flex: 1;

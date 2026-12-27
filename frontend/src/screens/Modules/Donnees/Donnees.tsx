@@ -1,20 +1,24 @@
 import { useState, type FormEvent } from "react";
 import BarreStatut from "../../../components/game/BarreStatut/BarreStatut";
+import Indice from "../../../components/game/Indice/Indice";
 import Button from "../../../components/ui/Button/Button";
 import Panneau from "../../../components/ui/Panneau/Panneau";
 import Prompt from "../../../components/ui/Prompt/Prompt";
+import { useIndice } from "../../../hooks/useIndice";
 import { useLangue } from "../../../i18n";
-import type { CleUsb, GameState } from "../../../types/game";
+import type { CleUsb, GameState, Indice as TypeIndice } from "../../../types/game";
 import styles from "./Donnees.module.css";
 
 type Props = {
   state: GameState;
   usb: CleUsb | null;
   onReponse: (reponse: string) => Promise<GameState>;
+  onIndice: () => Promise<TypeIndice>;
 };
 
-export default function Donnees({ state, usb, onReponse }: Props) {
+export default function Donnees({ state, usb, onReponse, onIndice }: Props) {
   const { t } = useLangue();
+  const { indice, plusDeReponse, demander } = useIndice(onIndice);
   const [ouvert, setOuvert] = useState<string | null>(null);
   const [reponse, setReponse] = useState("");
   const [erreur, setErreur] = useState(false);
@@ -64,6 +68,10 @@ export default function Donnees({ state, usb, onReponse }: Props) {
           ) : (
             <Prompt message={t.donnees.insere} curseur />
           )}
+          <div className={styles.indice}>
+            <Indice indice={indice} plusDeReponse={plusDeReponse} />
+            <Button couleur="jaune" onClick={demander}>{t.indice.bouton}</Button>
+          </div>
         </Panneau>
 
         <Panneau titre={t.donnees.fichier} couleur="cyan" className={styles.lecteur}>

@@ -1,10 +1,10 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Mascotte, { type Humeur } from "../components/game/Mascotte/Mascotte";
 import Prompt from "../components/ui/Prompt/Prompt";
 import { useGame } from "../hooks/useGame";
 import { useLangue, type Langue } from "../i18n";
 import { activerMusique, jouerMusique, musiqueActive, pisteDeLaPhase } from "../utils/musique";
-import type { GameState, Phase } from "../types/game";
+import type { GameState, NumeroModule, Phase } from "../types/game";
 import styles from "./Game.module.css";
 import Accueil from "./Accueil/Accueil";
 import Choix from "./Choix/Choix";
@@ -13,6 +13,7 @@ import FinFermee from "./Fins/FinFermee";
 import FinLibre from "./Fins/FinLibre";
 import Hopper from "./Hopper/Hopper";
 import Hub from "./Hub/Hub";
+import ModuleRepare from "./ModuleRepare/ModuleRepare";
 import Capteurs from "./Modules/Capteurs/Capteurs";
 import Controles from "./Modules/Controles/Controles";
 import Donnees from "./Modules/Donnees/Donnees";
@@ -43,6 +44,8 @@ function humeurDeLaPhase(phase: Phase, restant: number, derniereFin: Humeur): Hu
 const FINS: Phase[] = ["FIN_LIBRE", "FIN_FERMEE", "FIN_DEFAITE", "HOPPER"];
 // Phases where the home button is shown (the game is paused, not lost)
 const EN_JEU: Phase[] = ["HUB", "MODULE_1", "MODULE_2", "MODULE_3", "MODULE_4", "MODULE_5"];
+// Phases reached right after a module is repaired (the last one leads to the ethical choice)
+const APRES_MODULE: Phase[] = ["HUB", "CHOIX"];
 const LANGUES: Langue[] = ["fr", "en"];
 const FINS_HUMEUR: Partial<Record<Phase, Humeur>> = {
   FIN_LIBRE: "libre",
@@ -90,13 +93,20 @@ export default function GameShell() {
     return () => clearTimeout(timer);
   }, [reaction]);
 
-  // A module was repaired since the last render: BIT jumps for joy
+  // A module was repaired since the last state: BIT jumps for joy and the "module repaired" screen opens.
+  // Nothing is shown for the first state received (page reloaded in the middle of a game).
   const repares = state ? Object.values(state.modules).filter((m) => m === "repaired").length : 0;
-  const [reparesAvant, setReparesAvant] = useState(repares);
-  if (repares !== reparesAvant) {
-    setReparesAvant(repares);
-    if (repares > reparesAvant) reagir("joie");
+  const [modulesAvant, setModulesAvant] = useState(state?.modules);
+  const [repare, setRepare] = useState<NumeroModule | null>(null);
+  if (state && state.modules !== modulesAvant) {
+    setModulesAvant(state.modules);
+    const nouveau = state.active_modules.find((n) => state.modules[n] === "repaired" && modulesAvant?.[n] !== "repaired");
+    if (modulesAvant && nouveau) {
+      reagir("joie");
+      setRepare(nouveau);
+    }
   }
+  const fermerRepare = useCallback(() => setRepare(null), []);
 
   // The Hopper screen keeps the look of the ending that led to it
   const [derniereFin, setDerniereFin] = useState<Humeur>("libre");
@@ -127,7 +137,9 @@ export default function GameShell() {
   return (
     <div className={styles.cadre}>
       <div className={styles.ecran}>
-        {ecran(state, t.ecranAVenir, {
+        {repare && APRES_MODULE.includes(state.phase) ? (
+          <ModuleRepare numero={repare} repares={repares} total={total} onContinuer={fermerRepare} />
+        ) : ecran(state, t.ecranAVenir, {
           poids, usb, lancer, nouvellePartie, ouvrirModule, reussirControles, choisir, allerHopper, rejouer,
           envoyerMessage: verifier(envoyerMessage),
           envoyerMotDePasse: verifier(envoyerMotDePasse),
@@ -184,11 +196,11 @@ function ecran(state: GameState, aVenir: (phase: string) => string, a: Actions):
     case "HUB":
       return <Hub state={state} onOuvrirModule={ouvrirModule} />;
     case "MODULE_1":
-      return <Controles state={state} onReussi={reussirControles} onErreur={erreurControles} />;
+      return <Controles state={state} onIndice={demanderIndice} onReussi={reussirControles} onErreur={erreurControles} />;
     case "MODULE_2":
       return <Capteurs state={state} poids={poids} onIndice={demanderIndice} />;
     case "MODULE_3":
-      return <Donnees state={state} usb={usb} onReponse={envoyerMessage} />;
+      return <Donnees state={state} usb={usb} onReponse={envoyerMessage} onIndice={demanderIndice} />;
     case "MODULE_4":
       return <Systeme state={state} onMotDePasse={envoyerMotDePasse} onIndice={demanderIndice} />;
     case "CHOIX":
