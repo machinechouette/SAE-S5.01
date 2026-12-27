@@ -68,3 +68,12 @@ Semaine du 14/12/2026 au 20/12/2026 :
 - Pull request #72 vers main, en attente de relecture (ferme l'issue #12).
 
 Semaine du 21/12/2026 au 27/12/2026 :
+
+- Pull request #72 des tests frontend : mise à jour avec les derniers commits de main (ajout de la musique), résolution des conflits sur package.json, test du bouton musique, puis fusion. L'issue #12 est fermée.
+- Mise à jour de la page d'accueil du wiki (stack, traduction FR/EN, tests). L'issue #26 est fermée.
+- Intégration continue avec GitHub Actions (PR #73, issue #13) : à chaque push sur main et à chaque pull request, le frontend est vérifié (lint, 78 tests avec couverture, build) ainsi que le backend (59 tests pytest). Le rapport de couverture est téléchargeable dans les artefacts.
+- Bouton INDICE commun aux 4 modules (issue #19) : un composant Indice et un hook useIndice partagés, ajout du bouton sur les modules 1 et 3.
+- Écran « module réparé » entre un module et le hub (issue #20) : numéro et nom du module, fragment de Lucy récupéré, avancement, fermeture avec CONTINUER ou au bout de 4 secondes. Textes en FR et en EN.
+- 10 tests ajoutés pour ces deux fonctionnalités (88 tests frontend au total). PR #74 fusionnée.
+
+Semaine du 28/12/2026 au 03/01/2027 :
