@@ -4,7 +4,6 @@ Independent from FastAPI and MQTT so it can be unit tested: the API, the MQTT cl
 and the USB watcher call these methods, then broadcast full_state().
 
 TODO:
-- message fragments and password clues revealed when a module is repaired
 - save the game in the database (current_game) to survive a backend restart (#54)
 """
 
@@ -283,4 +282,10 @@ class GameEngine:
             "paused": self.paused,
             # Numbers of the modules in play ("1".."5"), so the screens only show those
             "active_modules": [str(MODULES.index(m) + 1) for m in self.active_modules],
+            # Lucy's message: one fragment per repaired module, in repair order. Both languages
+            # are sent because the same state is broadcast to every screen.
+            "fragments": {
+                lang: [texts[MODULES.index(m) + 1] for m in self.repaired]
+                for lang, texts in config.MESSAGE_FRAGMENTS.items()
+            },
         }

@@ -15,6 +15,7 @@ export function etat(partiel: Partial<GameState> = {}): GameState {
     answers_left: 2,
     paused: false,
     active_modules: ["1", "2", "3", "4"],
+    fragments: { fr: [], en: [] },
     ...partiel,
   };
 }

@@ -25,6 +25,8 @@ export type GameState = {
   paused: boolean;
   // modules in play, in order (module 5 is not active yet)
   active_modules: NumeroModule[];
+  // Lucy's message: one fragment per repaired module, in both languages (#17)
+  fragments: Record<"fr" | "en", string[]>;
 };
 
 export type Poids = {
