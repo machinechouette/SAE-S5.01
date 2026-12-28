@@ -138,7 +138,10 @@ export default function GameShell() {
     <div className={styles.cadre}>
       {/* BIT in the top-left corner, game tools on the right */}
       <header className={styles.bandeau}>
-        <Mascotte humeur={humeur} repares={repares} total={total} phase={state.phase} />
+        {/* On the title screen, BIT is drawn big inside the screen */}
+        {state.phase !== "ACCUEIL" && (
+          <Mascotte humeur={humeur} repares={repares} total={total} phase={state.phase} />
+        )}
         <div className={styles.outils}>
           {EN_JEU.includes(state.phase) && (
             <button type="button" className={styles.outil} onClick={retourAccueil} title={t.outils.accueilAide}>

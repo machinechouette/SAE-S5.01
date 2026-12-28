@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Robot } from "../../components/game/Mascotte/Mascotte";
 import Button from "../../components/ui/Button/Button";
 import Prompt from "../../components/ui/Prompt/Prompt";
 import { useMachineAEcrire } from "../../hooks/useMachineAEcrire";
@@ -6,6 +7,10 @@ import { useLangue } from "../../i18n";
 import type { GameState } from "../../types/game";
 import { formatTemps } from "../../utils/temps";
 import styles from "./Accueil.module.css";
+import Logo from "./Logo";
+
+// Time for BIT to wake up before the game starts
+export const DUREE_REVEIL_MS = 1200;
 
 type Props = {
   state: GameState;
@@ -22,25 +27,47 @@ export default function Accueil({ state, onLancer, onNouvellePartie }: Props) {
   const lignes = useMemo(() => t.accueil.lignes(repares, total, temps), [t, repares, total, temps]);
   const { affichees, ligneEnCours, fini } = useMachineAEcrire(lignes);
 
+  // The button wakes BIT up, then the game starts. The buttons are hidden meanwhile (no double click)
+  const [suite, setSuite] = useState<(() => void) | null>(null);
+  useEffect(() => {
+    if (!suite) return;
+    const timer = setTimeout(() => {
+      suite();
+      setSuite(null); // the buttons come back if the backend did not answer
+    }, DUREE_REVEIL_MS);
+    return () => clearTimeout(timer);
+  }, [suite]);
+  const reveiller = (action: () => void) => setSuite(() => action);
+
   return (
-    <div className={styles.screen}>
-      {affichees.map((texte, i) => (
-        <Prompt key={i} message={texte} curseur={i === ligneEnCours} ecrit={i === ligneEnCours} />
-      ))}
-      {fini && state.paused && <Prompt message={t.accueil.pause} />}
-      {fini && <Prompt curseur />}
-      {fini && (
-        <div className={styles.buttonStart}>
-          {state.paused ? (
-            <>
-              <Button onClick={onLancer}>{t.accueil.continuer}</Button>
-              <Button couleur="jaune" onClick={onNouvellePartie}>{t.accueil.nouvelle}</Button>
-            </>
-          ) : (
-            <Button onClick={onLancer}>{t.accueil.lancer}</Button>
+    <div className={styles.accueil}>
+      <Logo />
+      <p className={styles.accroche}>{t.accueil.accroche}</p>
+
+      <div className={styles.bas}>
+        <div className={styles.texte}>
+          {affichees.map((texte, i) => (
+            <Prompt key={i} message={texte} curseur={i === ligneEnCours} ecrit={i === ligneEnCours} />
+          ))}
+          {fini && <Prompt message={state.paused ? t.accueil.pause : undefined} curseur />}
+          {fini && !suite && (
+            <div className={styles.boutons}>
+              {state.paused ? (
+                <>
+                  <Button onClick={() => reveiller(onLancer)}>{t.accueil.continuer}</Button>
+                  <Button couleur="jaune" onClick={() => reveiller(onNouvellePartie)}>{t.accueil.nouvelle}</Button>
+                </>
+              ) : (
+                <Button onClick={() => reveiller(onLancer)}>{t.accueil.lancer}</Button>
+              )}
+            </div>
           )}
         </div>
-      )}
+
+        <div className={styles.bit}>
+          <Robot humeur={suite ? "joie" : "dort"} repares={repares} grand />
+        </div>
+      </div>
     </div>
   );
 }

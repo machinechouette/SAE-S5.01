@@ -118,9 +118,15 @@ function couleurs(humeur: Humeur, repares: number): Record<string, string> {
   return base;
 }
 
-export default function Mascotte({ humeur, repares, total, phase }: Props) {
+type RobotProps = {
+  humeur: Humeur;
+  repares: number;
+  grand?: boolean; // big version, on the title screen
+};
+
+// BIT alone, without its name and speech bubble
+export function Robot({ humeur, repares, grand }: RobotProps) {
   const { t } = useLangue();
-  const restantes = total - repares;
   const lignes = sprite(humeur, repares);
   const palette = couleurs(humeur, repares);
   const pixels = lignes.flatMap((ligne, y) =>
@@ -130,25 +136,35 @@ export default function Mascotte({ humeur, repares, total, phase }: Props) {
   );
 
   return (
+    <div className={`${styles.corps} ${grand ? styles.grand : ""}`}>
+      <svg
+        className={`${styles.robot} ${styles[humeur]} ${repares >= 4 ? styles.brille : ""}`}
+        viewBox={`0 0 ${LARGEUR} ${lignes.length}`}
+        shapeRendering="crispEdges"
+        role="img"
+        aria-label={t.bit.aria(repares)}
+      >
+        {pixels}
+      </svg>
+      {humeur === "dort" && <span className={styles.zzz}>z</span>}
+      {humeur === "indice" && <span className={styles.point}>?</span>}
+      {humeur === "erreur" && <span className={styles.point}>!</span>}
+    </div>
+  );
+}
+
+export default function Mascotte({ humeur, repares, total, phase }: Props) {
+  const { t } = useLangue();
+
+  return (
     <aside className={styles.mascotte}>
       <div className={styles.scene}>
-        <svg
-          className={`${styles.robot} ${styles[humeur]} ${repares >= 4 ? styles.brille : ""}`}
-          viewBox={`0 0 ${LARGEUR} ${lignes.length}`}
-          shapeRendering="crispEdges"
-          role="img"
-          aria-label={t.bit.aria(repares)}
-        >
-          {pixels}
-        </svg>
-        {humeur === "dort" && <span className={styles.zzz}>z</span>}
-        {humeur === "indice" && <span className={styles.point}>?</span>}
-        {humeur === "erreur" && <span className={styles.point}>!</span>}
+        <Robot humeur={humeur} repares={repares} />
         <p className={styles.nom}>BIT · {repares}/{total}</p>
       </div>
 
       <p className={`${styles.bulle} ${styles[`bulle_${humeur}`] ?? ""}`}>
-        {bulle(t, humeur, repares, phase, restantes)}
+        {bulle(t, humeur, repares, phase, total - repares)}
       </p>
     </aside>
   );

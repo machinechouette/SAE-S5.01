@@ -25,6 +25,7 @@
 
 .outils {
   flex-shrink: 0;
+  margin-left: auto;
   display: flex;
   gap: 8px;
 }

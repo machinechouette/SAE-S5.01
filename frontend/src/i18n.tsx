@@ -18,8 +18,8 @@ const fr = {
   },
 
   accueil: {
+    accroche: "arasaka va effacer ce deck. répare-le avant la fin de la mise à jour.",
     lignes: (repares: number, total: number, temps: string) => [
-      "boot cyberdeck_os",
       "deck abandonné détecté",
       `modules réparés : ${repares} / ${total}`,
       `mise à jour forcée : ${temps}`,
@@ -210,8 +210,8 @@ const en: Textes = {
   },
 
   accueil: {
+    accroche: "arasaka is about to wipe this deck. repair it before the update ends.",
     lignes: (repares: number, total: number, temps: string) => [
-      "boot cyberdeck_os",
       "abandoned deck detected",
       `repaired modules: ${repares} / ${total}`,
       `forced update: ${temps}`,
