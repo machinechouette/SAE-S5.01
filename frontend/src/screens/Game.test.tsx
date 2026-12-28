@@ -129,6 +129,22 @@ describe("Game", () => {
     expect(screen.getByText("OUVRIR LE MODULE")).toBeInTheDocument();
   });
 
+  it("montre le dernier fragment avant le choix éthique", async () => {
+    jouer(etat({ phase: "MODULE_4", modules: { "1": "repaired", "2": "repaired", "3": "repaired", "4": "active", "5": "locked" } }));
+    const { rerender } = rendre(<Game />);
+    jouer(etat({
+      phase: "CHOIX",
+      modules: { "1": "repaired", "2": "repaired", "3": "repaired", "4": "repaired", "5": "locked" },
+      fragments: { fr: ["un", "deux", "trois", "quatre"], en: ["one", "two", "three", "four"] },
+    }));
+    rerender(<Game />);
+    expect(screen.getByText("quatre")).toBeInTheDocument();
+    expect(screen.queryByText("trois")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "CONTINUER" }));
+    expect(screen.queryByText("quatre")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "REFUSER" })).toBeInTheDocument();
+  });
+
   it("n'affiche pas « module réparé » en reprenant une partie déjà commencée", () => {
     jouer(etat({ phase: "HUB", modules: { "1": "repaired", "2": "locked", "3": "locked", "4": "locked", "5": "locked" } }));
     rendre(<Game />);

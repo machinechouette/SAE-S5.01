@@ -6,17 +6,20 @@ import { useLangue } from "../../i18n";
 import type { NumeroModule } from "../../types/game";
 import styles from "./ModuleRepare.module.css";
 
-export const DUREE_MODULE_REPARE_MS = 4000;
+// Long enough to read the fragment of Lucy's message
+export const DUREE_MODULE_REPARE_MS = 10000;
 
 type Props = {
   numero: NumeroModule;
   repares: number;
   total: number;
+  // Fragment of Lucy's message revealed by this module
+  fragment?: string;
   onContinuer: () => void;
 };
 
 // Feedback shown for a few seconds when a module has just been repaired (GDD 4.3)
-export default function ModuleRepare({ numero, repares, total, onContinuer }: Props) {
+export default function ModuleRepare({ numero, repares, total, fragment, onContinuer }: Props) {
   const { t } = useLangue();
 
   useEffect(() => {
@@ -31,6 +34,12 @@ export default function ModuleRepare({ numero, repares, total, onContinuer }: Pr
         {t.moduleRepare.lignes(repares, total).map((ligne) => (
           <Prompt key={ligne} message={ligne} />
         ))}
+        {fragment && (
+          <blockquote className={styles.fragment}>
+            <p className={styles.auteur}>{t.hub.message}</p>
+            <p>{fragment}</p>
+          </blockquote>
+        )}
         <div className={styles.action}>
           <Button onClick={onContinuer}>{t.moduleRepare.continuer}</Button>
         </div>

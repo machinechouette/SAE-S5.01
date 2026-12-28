@@ -12,6 +12,12 @@ describe("ModuleRepare", () => {
     expect(screen.getByText(/modules réparés : 2 \/ 4/)).toBeInTheDocument();
   });
 
+  it("affiche le fragment du message de Lucy", () => {
+    rendre(<ModuleRepare numero="4" repares={4} total={4} fragment="il est presque libre." onContinuer={vi.fn()} />);
+    expect(screen.getByText("MESSAGE DE LUCY")).toBeInTheDocument();
+    expect(screen.getByText("il est presque libre.")).toBeInTheDocument();
+  });
+
   it("continue quand on clique sur CONTINUER", async () => {
     const onContinuer = vi.fn();
     rendre(<ModuleRepare numero="1" repares={1} total={4} onContinuer={onContinuer} />);

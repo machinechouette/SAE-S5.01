@@ -25,6 +25,22 @@
   text-shadow: 0 0 14px var(--vert);
 }
 
+.fragment {
+  margin: 6px 0 0;
+  padding: 4px 0 4px 18px;
+  border-left: 4px solid var(--cyan);
+  line-height: 1.35;
+  color: var(--cyan);
+}
+
+.fragment p { margin: 0; }
+
+.fragment .auteur {
+  font-family: var(--police-pixel);
+  font-size: 17px;
+  color: var(--texte-secondaire);
+}
+
 .action {
   margin-top: 12px;
 }

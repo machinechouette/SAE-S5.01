@@ -172,7 +172,13 @@ export default function GameShell() {
 
       <div className={styles.ecran}>
         {repare && APRES_MODULE.includes(state.phase) ? (
-          <ModuleRepare numero={repare} repares={repares} total={total} onContinuer={fermerRepare} />
+          <ModuleRepare
+            numero={repare}
+            repares={repares}
+            total={total}
+            fragment={state.fragments[langue].at(-1)}
+            onContinuer={fermerRepare}
+          />
         ) : ecran(state, t.ecranAVenir, {
           poids, usb, lancer, nouvellePartie, ouvrirModule, reussirControles, choisir, allerHopper, rejouer,
           envoyerMessage: verifier(envoyerMessage),
