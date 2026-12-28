@@ -27,4 +27,24 @@
 .locked .etat   { color: var(--magenta); }
 
 .message p { margin: 0 0 12px; }
+
+.fragments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--cyan);
+}
+
+/* Fragment not revealed yet */
+.masque {
+  height: 20px;
+  background: var(--masque);
+}
+.masque:nth-child(even) { width: 80%; }
+
 .secondaire { color: var(--texte-secondaire); font-size: 18px; }
