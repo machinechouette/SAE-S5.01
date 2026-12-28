@@ -85,6 +85,15 @@ describe("Controles (module 1)", () => {
     expect(screen.getByText("indice 1 : compte les touches")).toBeInTheDocument();
   });
 
+  it("donne une forme et un nom à chaque touche, et signale celle qui s'allume", () => {
+    rendre(<Controles state={state} onIndice={vi.fn()} />);
+    for (const touche of ["A", "B", "X", "Y"]) {
+      expect(screen.getByRole("img", { name: `touche ${touche}` })).toBeInTheDocument();
+    }
+    attendre(700);
+    expect(screen.getByRole("img", { name: "touche A allumée" })).toHaveClass("allumee");
+  });
+
   it("indique qu'aucune manette n'est branchée", () => {
     rendre(<Controles state={state} onIndice={vi.fn()} />);
     expect(screen.getByText("non détectée")).toBeInTheDocument();

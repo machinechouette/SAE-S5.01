@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import BarreStatut from "../../../components/game/BarreStatut/BarreStatut";
 import Indice from "../../../components/game/Indice/Indice";
 import Button from "../../../components/ui/Button/Button";
@@ -17,6 +17,16 @@ const LONGUEUR_FINALE = 8;
 const DELAI_DEMO_MS = 700;
 
 const SONS: Record<Touche, number> = { A: 330, B: 392, X: 494, Y: 587 };
+
+// One shape per key, so the sequence can be followed without seeing the colours (colour-blind players)
+const FORMES: Record<Touche, ReactNode> = {
+  A: <circle cx="50" cy="50" r="44" />,
+  B: <polygon points="50,4 96,50 50,96 4,50" />,
+  X: <rect x="10" y="10" width="80" height="80" />,
+  Y: <polygon points="50,6 96,90 4,90" />,
+};
+// The letter sits lower in the triangle, where it is widest
+const HAUTEUR_LETTRE: Record<Touche, number> = { A: 52, B: 52, X: 52, Y: 64 };
 
 type Etape = "demo" | "joueur" | "erreur" | "manche" | "reussi";
 
@@ -104,12 +114,18 @@ export default function Controles({ state, onIndice, onReussi, onErreur }: Props
           <Prompt message={t.controles.messages[etape]} curseur={etape === "joueur"} />
           <div className={styles.croix}>
             {TOUCHES.map((touche) => (
-              <div
+              <svg
                 key={touche}
+                viewBox="0 0 100 100"
                 className={`${styles.touche} ${styles[touche]} ${allumee === touche ? styles.allumee : ""}`}
+                role="img"
+                aria-label={t.controles.touche(touche, allumee === touche)}
               >
-                {touche}
-              </div>
+                <g className={styles.forme}>{FORMES[touche]}</g>
+                <text x="50" y={HAUTEUR_LETTRE[touche]} className={styles.lettre}>
+                  {touche}
+                </text>
+              </svg>
             ))}
           </div>
         </Panneau>
