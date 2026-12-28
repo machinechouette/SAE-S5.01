@@ -1,29 +1,32 @@
 .cadre {
   display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100%;
 }
 
-.ecran {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
+/* Top band: BIT on the left, home / language / music on the right */
+.bandeau {
+  flex-shrink: 0;
+  height: 78px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 4px dotted var(--masque);
 }
 
-/* Home button and language switch, top of BIT's column */
-.cadre {
-  position: relative;
+.ecran {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
 }
 
 .outils {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 146px;
+  flex-shrink: 0;
   display: flex;
-  flex-direction: column;
   gap: 8px;
-  z-index: 10;
 }
 
 .langues {
@@ -32,9 +35,8 @@
 }
 
 .outil {
-  flex: 1;
   min-height: 34px;
-  padding: 0 8px;
+  padding: 0 12px;
   border: 2px solid var(--masque);
   background: var(--fond);
   color: var(--texte-secondaire);

@@ -77,6 +77,7 @@ const fr = {
     connectee: "connectée",
     absente: "non détectée",
     aide: "appuie sur un bouton pour la réveiller, ou utilise le clavier (A B X Y)",
+    touche: (touche: string, allumee: boolean) => `touche ${touche}${allumee ? " allumée" : ""}`,
   },
 
   capteurs: {
@@ -268,6 +269,7 @@ const en: Textes = {
     connectee: "connected",
     absente: "not detected",
     aide: "press a button to wake it up, or use the keyboard (A B X Y)",
+    touche: (touche: string, allumee: boolean) => `${touche} key${allumee ? " lit" : ""}`,
   },
 
   capteurs: {

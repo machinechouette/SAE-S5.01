@@ -131,10 +131,6 @@ export default function Mascotte({ humeur, repares, total, phase }: Props) {
 
   return (
     <aside className={styles.mascotte}>
-      <p className={`${styles.bulle} ${styles[`bulle_${humeur}`] ?? ""}`}>
-        {bulle(t, humeur, repares, phase, restantes)}
-      </p>
-
       <div className={styles.scene}>
         <svg
           className={`${styles.robot} ${styles[humeur]} ${repares >= 4 ? styles.brille : ""}`}
@@ -148,10 +144,12 @@ export default function Mascotte({ humeur, repares, total, phase }: Props) {
         {humeur === "dort" && <span className={styles.zzz}>z</span>}
         {humeur === "indice" && <span className={styles.point}>?</span>}
         {humeur === "erreur" && <span className={styles.point}>!</span>}
+        <p className={styles.nom}>BIT · {repares}/{total}</p>
       </div>
 
-      <div className={styles.sol} />
-      <p className={styles.nom}>BIT · {repares}/{total}</p>
+      <p className={`${styles.bulle} ${styles[`bulle_${humeur}`] ?? ""}`}>
+        {bulle(t, humeur, repares, phase, restantes)}
+      </p>
     </aside>
   );
 }

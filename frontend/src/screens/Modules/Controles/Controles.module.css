@@ -35,22 +35,45 @@
   place-content: center;
 }
 
+/* Each key has its own shape (A circle, B diamond, X square, Y triangle).
+   Off: dark inside with a coloured outline. Lit: filled, white outline, slightly bigger.
+   The difference is in brightness and shape, not only in colour (colour-blind players). */
 .touche {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--couleur-touche);
-  color: var(--fond);
-  font-size: 40px;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: transform 0.08s;
+}
+
+.forme {
+  fill: var(--fond);
+  stroke: var(--couleur-touche);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.lettre {
+  fill: var(--couleur-touche);
+  font-family: var(--police);
+  font-size: 34px;
   font-weight: 700;
-  opacity: 0.25;
-  transition: opacity 0.08s, box-shadow 0.08s;
+  text-anchor: middle;
+  dominant-baseline: central;
 }
 
 .allumee {
-  opacity: 1;
-  box-shadow: 0 0 28px var(--couleur-touche);
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 14px var(--couleur-touche));
+}
+
+.allumee .forme {
+  fill: var(--couleur-touche);
+  stroke: var(--texte);
+  stroke-width: 7;
+}
+
+.allumee .lettre {
+  fill: var(--fond);
 }
 
 .Y { grid-area: 1 / 2; --couleur-touche: var(--touche-y); }

@@ -136,6 +136,40 @@ export default function GameShell() {
 
   return (
     <div className={styles.cadre}>
+      {/* BIT in the top-left corner, game tools on the right */}
+      <header className={styles.bandeau}>
+        <Mascotte humeur={humeur} repares={repares} total={total} phase={state.phase} />
+        <div className={styles.outils}>
+          {EN_JEU.includes(state.phase) && (
+            <button type="button" className={styles.outil} onClick={retourAccueil} title={t.outils.accueilAide}>
+              {t.outils.accueil}
+            </button>
+          )}
+          <div className={styles.langues} role="group" aria-label={t.outils.langueAide}>
+            {LANGUES.map((l) => (
+              <button
+                key={l}
+                type="button"
+                className={`${styles.outil} ${l === langue ? styles.choisie : ""}`}
+                aria-pressed={l === langue}
+                onClick={() => changerLangue(l)}
+              >
+                {l.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className={`${styles.outil} ${musique ? styles.choisie : ""}`}
+            aria-pressed={musique}
+            onClick={basculerMusique}
+            title={t.outils.musiqueAide}
+          >
+            {t.outils.musique}
+          </button>
+        </div>
+      </header>
+
       <div className={styles.ecran}>
         {repare && APRES_MODULE.includes(state.phase) ? (
           <ModuleRepare numero={repare} repares={repares} total={total} onContinuer={fermerRepare} />
@@ -146,37 +180,6 @@ export default function GameShell() {
           demanderIndice: indice,
           erreurControles: () => reagir("erreur"),
         })}
-      </div>
-      <Mascotte humeur={humeur} repares={repares} total={total} phase={state.phase} />
-
-      <div className={styles.outils}>
-        {EN_JEU.includes(state.phase) && (
-          <button type="button" className={styles.outil} onClick={retourAccueil} title={t.outils.accueilAide}>
-            {t.outils.accueil}
-          </button>
-        )}
-        <div className={styles.langues} role="group" aria-label={t.outils.langueAide}>
-          {LANGUES.map((l) => (
-            <button
-              key={l}
-              type="button"
-              className={`${styles.outil} ${l === langue ? styles.choisie : ""}`}
-              aria-pressed={l === langue}
-              onClick={() => changerLangue(l)}
-            >
-              {l.toUpperCase()}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          className={`${styles.outil} ${musique ? styles.choisie : ""}`}
-          aria-pressed={musique}
-          onClick={basculerMusique}
-          title={t.outils.musiqueAide}
-        >
-          {t.outils.musique}
-        </button>
       </div>
     </div>
   );
