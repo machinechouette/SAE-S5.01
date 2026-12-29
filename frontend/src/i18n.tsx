@@ -55,7 +55,6 @@ const fr = {
     module: (numero: string, nom: string) => `${numero} ${nom}`,
     lignes: (repares: number, total: number) => [
       "diagnostic : OK",
-      "fragment du message de Lucy récupéré",
       `modules réparés : ${repares} / ${total}`,
     ],
     continuer: "CONTINUER",
@@ -247,7 +246,6 @@ const en: Textes = {
     module: (numero: string, nom: string) => `${numero} ${nom}`,
     lignes: (repares: number, total: number) => [
       "diagnostic: OK",
-      "fragment of Lucy's message recovered",
       `repaired modules: ${repares} / ${total}`,
     ],
     continuer: "CONTINUE",
