@@ -6,7 +6,8 @@ on:
   pull_request:
 
 concurrency:
-  group: tests-${{ github.ref }}
+  # On a pull request, a new push cancels the previous run. On main, every commit keeps its own result.
+  group: tests-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:
