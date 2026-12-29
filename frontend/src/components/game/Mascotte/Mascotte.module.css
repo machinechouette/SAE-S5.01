@@ -47,7 +47,6 @@
 }
 
 .scene {
-  position: relative;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -59,6 +58,15 @@
   width: 52px;
   image-rendering: pixelated;
   animation: flotte 1.6s steps(2) infinite;
+}
+
+.corps { position: relative; }
+
+.grand .robot { width: 208px; }
+.grand .zzz {
+  top: 8px;
+  right: -8px;
+  font-size: 48px;
 }
 
 .nom {

@@ -1,0 +1,25 @@
+.titre {
+  margin: 0;
+  width: 880px;
+  line-height: 0;
+}
+
+/* Neon glow. It never changes, so the Raspberry Pi draws it only once */
+.titre svg {
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 10px var(--vert));
+}
+
+/* Two shifted copies behind the title, like a badly tuned screen */
+.magenta {
+  fill: var(--magenta);
+  transform: translate(-0.35px, 0.2px);
+}
+
+.cyan {
+  fill: var(--cyan);
+  transform: translate(0.35px, -0.2px);
+}
+
+.vert { fill: var(--vert); }
