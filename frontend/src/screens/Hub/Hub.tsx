@@ -11,10 +11,10 @@ type Props = {
 };
 
 export default function Hub({ state, onOuvrirModule }: Props) {
-  const { t } = useLangue();
+  const { t, langue } = useLangue();
   // Only the modules in play (module 5 is not active yet)
   const numeros = state.active_modules;
-  const nbRepares = numeros.filter((n) => state.modules[n] === "repaired").length;
+  const fragments = state.fragments[langue];
 
   return (
     <div className={styles.hub}>
@@ -33,7 +33,17 @@ export default function Hub({ state, onOuvrirModule }: Props) {
         </Panneau>
 
         <Panneau titre={t.hub.message} couleur="cyan" className={styles.message}>
-          <p className={styles.secondaire}>{t.hub.fragments(nbRepares, numeros.length)}</p>
+          <p className={styles.secondaire}>{t.hub.fragments(fragments.length, numeros.length)}</p>
+          {/* One line per module in play: the fragment once revealed, a masked line until then */}
+          <ol className={styles.fragments}>
+            {numeros.map((n, i) =>
+              fragments[i] ? (
+                <li key={n}>{fragments[i]}</li>
+              ) : (
+                <li key={n} className={styles.masque} aria-label={t.hub.fragmentMasque} />
+              ),
+            )}
+          </ol>
         </Panneau>
       </div>
 

@@ -41,6 +41,7 @@ const fr = {
     etats: { repaired: "réparé", active: "en cours", locked: "en panne" },
     message: "MESSAGE DE LUCY",
     fragments: (n: number, total: number) => `${n} fragment(s) sur ${total}`,
+    fragmentMasque: "fragment masqué",
     ouvrir: "OUVRIR LE MODULE",
   },
 
@@ -232,6 +233,7 @@ const en: Textes = {
     etats: { repaired: "repaired", active: "in progress", locked: "broken" },
     message: "LUCY'S MESSAGE",
     fragments: (n: number, total: number) => `${n} fragment(s) of ${total}`,
+    fragmentMasque: "hidden fragment",
     ouvrir: "OPEN THE MODULE",
   },
 
