@@ -45,6 +45,15 @@ describe("Accueil", () => {
     expect(onLancer).toHaveBeenCalledOnce();
   });
 
+  it("lance la partie tout de suite quand BIT est caché", () => {
+    vi.useFakeTimers();
+    const onLancer = vi.fn();
+    rendre(<Accueil state={etat({ phase: "ACCUEIL" })} bit={false} onLancer={onLancer} onNouvellePartie={vi.fn()} />);
+    finirEcriture();
+    fireEvent.click(screen.getByRole("button", { name: "LANCER" }));
+    expect(onLancer).toHaveBeenCalledOnce();
+  });
+
   it("propose de continuer ou de recommencer une partie en pause", () => {
     vi.useFakeTimers();
     const onLancer = vi.fn();

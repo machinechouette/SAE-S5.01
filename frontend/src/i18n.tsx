@@ -13,8 +13,24 @@ const fr = {
     accueil: "⌂ ACCUEIL",
     accueilAide: "revenir à l'écran d'accueil (la partie est mise en pause)",
     langueAide: "changer de langue",
-    musique: "♪ MUSIQUE",
-    musiqueAide: "couper ou remettre la musique",
+    son: "♪ SON",
+    sonAide: "couper ou remettre la musique et les effets sonores",
+    reglages: "RÉGLAGES",
+  },
+
+  reglages: {
+    titre: "RÉGLAGES",
+    son: "son",
+    musique: "musique",
+    effets: "effets sonores",
+    langue: "langue",
+    bit: "BIT, le robot",
+    cathodique: "effet vieil écran",
+    active: "ACTIVÉ",
+    desactive: "DÉSACTIVÉ",
+    baisser: (nom: string) => `baisser : ${nom}`,
+    monter: (nom: string) => `monter : ${nom}`,
+    retour: "RETOUR",
   },
 
   accueil: {
@@ -205,8 +221,24 @@ const en: Textes = {
     accueil: "⌂ HOME",
     accueilAide: "back to the home screen (the game is paused)",
     langueAide: "change language",
-    musique: "♪ MUSIC",
-    musiqueAide: "turn the music off or on",
+    son: "♪ SOUND",
+    sonAide: "turn the music and the sound effects off or on",
+    reglages: "SETTINGS",
+  },
+
+  reglages: {
+    titre: "SETTINGS",
+    son: "sound",
+    musique: "music",
+    effets: "sound effects",
+    langue: "language",
+    bit: "BIT, the robot",
+    cathodique: "old screen effect",
+    active: "ON",
+    desactive: "OFF",
+    baisser: (nom: string) => `lower: ${nom}`,
+    monter: (nom: string) => `raise: ${nom}`,
+    retour: "BACK",
   },
 
   accueil: {
@@ -385,6 +417,8 @@ const en: Textes = {
   },
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
+export const LANGUES: Langue[] = ["fr", "en"];
 const TEXTES: Record<Langue, Textes> = { fr, en };
 const CLE_STOCKAGE = "cyberdeck-langue";
 

@@ -18,13 +18,22 @@ export function contexteAudio(): AudioContext {
   return contexte;
 }
 
+const VOLUME_MAX = 0.16;
+let niveauEffets = 0.5;
+
+/** Sound effects level from 0 (silent) to 1. */
+export function reglerVolumeEffets(niveau: number): void {
+  niveauEffets = niveau;
+}
+
 export function bip(frequence: number, duree = 0.15) {
+  if (niveauEffets === 0) return;
   const ctx = contexteAudio();
   const oscillateur = ctx.createOscillator();
   const volume = ctx.createGain();
   oscillateur.type = "square";
   oscillateur.frequency.value = frequence;
-  volume.gain.value = 0.08;
+  volume.gain.value = VOLUME_MAX * niveauEffets;
 
   oscillateur.connect(volume).connect(ctx.destination);
   oscillateur.start();
