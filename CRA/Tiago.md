@@ -77,3 +77,15 @@ Semaine du 21/12/2026 au 27/12/2026 :
 - 10 tests ajoutés pour ces deux fonctionnalités (88 tests frontend au total). PR #74 fusionnée.
 
 Semaine du 28/12/2026 au 03/01/2027 :
+
+- BIT déplacé dans un bandeau en haut à gauche (issue #58) : les écrans du jeu prennent maintenant toute la largeur.
+- Module 1 jouable sans distinguer les couleurs (issue #67) : une forme par touche, et une touche allumée reconnaissable à sa luminosité. PR #75 fusionnée.
+- Fragments du message de Lucy affichés dans le hub, en FR et en EN (issue #18, PR #76 fusionnée).
+- Correction du 4e fragment, qui n'était jamais visible : chaque fragment s'affiche maintenant sur l'écran « module réparé » (issue #77, PR #78 fusionnée).
+- Nouvel écran titre : logo CYBERDECK en pixel art, BIT qui se réveille au lancement et phrase d'accroche (issue #57, PR #79 fusionnée).
+- Écran de réglages : son, volume de la musique et des effets, langue, BIT et effet vieil écran, enregistrés dans le navigateur (issue #55, PR #80 fusionnée). La partie administrateur sera faite avec l'issue #21.
+- Tests de bout en bout avec Playwright (issue #70) : 5 tests jouent dans un vrai navigateur avec le vrai backend (partie complète, fin fermée, pause, langue, défaite). Ils sont aussi lancés sur chaque pull request. PR #81 en attente de relecture.
+- Intégration continue : correction du workflow pour que les vérifications de main ne soient plus annulées quand deux PR sont fusionnées à la suite (dans la PR #81).
+- 18 tests frontend ajoutés cette semaine (106 au total).
+
+Semaine du 03/01/2027 au 10/01/2027 :
