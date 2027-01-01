@@ -4,15 +4,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useGame } from "../hooks/useGame";
 import { etat, rendre } from "../test/utils";
 import type { GameState } from "../types/game";
-import { activerMusique, jouerMusique } from "../utils/musique";
+import { jouerMusique, reglerVolumeMusique } from "../utils/musique";
+import { reglerVolumeEffets } from "../utils/son";
 import Game from "./Game";
 
 vi.mock("../hooks/useGame", () => ({ useGame: vi.fn() }));
-vi.mock("../utils/son", () => ({ bip: vi.fn() }));
+vi.mock("../utils/son", () => ({ bip: vi.fn(), reglerVolumeEffets: vi.fn() }));
 vi.mock("../utils/musique", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../utils/musique")>()),
-  musiqueActive: vi.fn(() => true),
-  activerMusique: vi.fn(),
+  reglerVolumeMusique: vi.fn(),
   jouerMusique: vi.fn(),
 }));
 
@@ -92,15 +92,42 @@ describe("Game", () => {
     expect(screen.getByRole("button", { name: "EN" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("lance la musique de la phase et permet de la couper", async () => {
+  it("lance la musique de la phase et permet de couper tous les sons", async () => {
     jouer(etat({ phase: "HUB" }));
     rendre(<Game />);
     expect(jouerMusique).toHaveBeenCalled();
-    const bouton = screen.getByRole("button", { name: "♪ MUSIQUE" });
+    const bouton = screen.getByRole("button", { name: "♪ SON" });
     expect(bouton).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(bouton);
-    expect(activerMusique).toHaveBeenCalledWith(false);
+    expect(reglerVolumeMusique).toHaveBeenLastCalledWith(0);
+    expect(reglerVolumeEffets).toHaveBeenLastCalledWith(0);
     expect(bouton).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("ouvre les réglages depuis l'accueil, et seulement là", async () => {
+    jouer(etat({ phase: "ACCUEIL" }));
+    const { rerender } = rendre(<Game />);
+    await userEvent.click(screen.getByRole("button", { name: "RÉGLAGES" }));
+    expect(screen.getByRole("switch", { name: "BIT, le robot" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "RETOUR" }));
+    expect(screen.getByRole("heading", { name: "CYBERDECK" })).toBeInTheDocument();
+    jouer(etat({ phase: "HUB" }));
+    rerender(<Game />);
+    expect(screen.queryByRole("button", { name: "RÉGLAGES" })).not.toBeInTheDocument();
+  });
+
+  it("cache BIT et l'effet vieil écran quand ils sont désactivés", async () => {
+    jouer(etat({ phase: "ACCUEIL" }));
+    const { rerender } = rendre(<Game />);
+    await userEvent.click(screen.getByRole("button", { name: "RÉGLAGES" }));
+    await userEvent.click(screen.getByRole("switch", { name: "BIT, le robot" }));
+    await userEvent.click(screen.getByRole("switch", { name: "effet vieil écran" }));
+    expect(document.documentElement.dataset.cathodique).toBe("non");
+    await userEvent.click(screen.getByRole("button", { name: "RETOUR" }));
+    expect(screen.queryByRole("img", { name: /^BIT/ })).not.toBeInTheDocument();
+    jouer(etat({ phase: "HUB" }));
+    rerender(<Game />);
+    expect(screen.queryByRole("img", { name: /^BIT/ })).not.toBeInTheDocument();
   });
 
   it("BIT panique quand il reste moins de 2 minutes", () => {

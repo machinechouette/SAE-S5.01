@@ -14,11 +14,12 @@ export const DUREE_REVEIL_MS = 1200;
 
 type Props = {
   state: GameState;
+  bit?: boolean; // false = BIT is hidden (settings)
   onLancer: () => void; // new game, or resume the paused one
   onNouvellePartie: () => void;
 };
 
-export default function Accueil({ state, onLancer, onNouvellePartie }: Props) {
+export default function Accueil({ state, bit = true, onLancer, onNouvellePartie }: Props) {
   const { t } = useLangue();
   const total = state.active_modules.length;
   const repares = state.active_modules.filter((n) => state.modules[n] === "repaired").length;
@@ -37,7 +38,10 @@ export default function Accueil({ state, onLancer, onNouvellePartie }: Props) {
     }, DUREE_REVEIL_MS);
     return () => clearTimeout(timer);
   }, [suite]);
-  const reveiller = (action: () => void) => setSuite(() => action);
+  const reveiller = (action: () => void) => {
+    if (bit) setSuite(() => action);
+    else action(); // nobody to wake up
+  };
 
   return (
     <div className={styles.accueil}>
@@ -64,9 +68,11 @@ export default function Accueil({ state, onLancer, onNouvellePartie }: Props) {
           )}
         </div>
 
-        <div className={styles.bit}>
-          <Robot humeur={suite ? "joie" : "dort"} repares={repares} grand />
-        </div>
+        {bit && (
+          <div className={styles.bit}>
+            <Robot humeur={suite ? "joie" : "dort"} repares={repares} grand />
+          </div>
+        )}
       </div>
     </div>
   );

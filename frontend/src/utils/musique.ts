@@ -231,13 +231,11 @@ export function pisteDeLaPhase(phase: Phase, restant: number): { nom: NomPiste; 
   }
 }
 
-const VOLUME = 0.5;
 const FONDU_S = 1.2;
 const AVANCE_S = 0.15;
 const TIC_MS = 25;
-const CLE_STOCKAGE = "cyberdeck-musique";
 
-let sortie: GainNode | null = null; // on / off
+let sortie: GainNode | null = null; // volume chosen in the settings
 let bus: GainNode | null = null; // current track, faded in and out
 let piste: Piste | null = null;
 let transposition = 0;
@@ -247,32 +245,15 @@ let minuteur: ReturnType<typeof setInterval> | null = null;
 let bruit: AudioBuffer | null = null;
 let enCours: string | null = null;
 
-function lireActive(): boolean {
-  try {
-    return localStorage.getItem(CLE_STOCKAGE) !== "off";
-  } catch {
-    return true;
-  }
-}
+let volume = 0.5;
 
-let active = lireActive();
-
-export function musiqueActive(): boolean {
-  return active;
-}
-
-export function activerMusique(oui: boolean): void {
-  active = oui;
-  try {
-    localStorage.setItem(CLE_STOCKAGE, oui ? "on" : "off");
-  } catch {
-    // private browsing: the choice is only kept for this session
-  }
-  if (sortie) {
-    const ctx = sortie.context;
-    sortie.gain.cancelScheduledValues(ctx.currentTime);
-    sortie.gain.setTargetAtTime(oui ? VOLUME : 0, ctx.currentTime, 0.1);
-  }
+/** Music level from 0 (silent) to 1. Kept in memory: the choice is saved by utils/reglages.ts. */
+export function reglerVolumeMusique(niveau: number): void {
+  volume = niveau;
+  if (!sortie) return;
+  const ctx = sortie.context;
+  sortie.gain.cancelScheduledValues(ctx.currentTime);
+  sortie.gain.setTargetAtTime(volume, ctx.currentTime, 0.1);
 }
 
 function frequence(midi: number): number {
@@ -366,7 +347,7 @@ export function jouerMusique(nom: NomPiste | null, demi_tons = 0): void {
   const ctx = contexteAudio();
   if (!sortie) {
     sortie = ctx.createGain();
-    sortie.gain.value = active ? VOLUME : 0;
+    sortie.gain.value = volume;
     // Soft low-pass: the square waves stay round under the sound effects
     const filtre = ctx.createBiquadFilter();
     filtre.type = "lowpass";

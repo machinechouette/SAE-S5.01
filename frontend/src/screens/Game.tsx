@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Mascotte, { type Humeur } from "../components/game/Mascotte/Mascotte";
 import Prompt from "../components/ui/Prompt/Prompt";
 import { useGame } from "../hooks/useGame";
-import { useLangue, type Langue } from "../i18n";
-import { activerMusique, jouerMusique, musiqueActive, pisteDeLaPhase } from "../utils/musique";
+import { useReglages } from "../hooks/useReglages";
+import { LANGUES, useLangue } from "../i18n";
+import { jouerMusique, pisteDeLaPhase } from "../utils/musique";
 import type { GameState, NumeroModule, Phase } from "../types/game";
 import styles from "./Game.module.css";
 import Accueil from "./Accueil/Accueil";
@@ -18,6 +19,7 @@ import Capteurs from "./Modules/Capteurs/Capteurs";
 import Controles from "./Modules/Controles/Controles";
 import Donnees from "./Modules/Donnees/Donnees";
 import Systeme from "./Modules/Systeme/Systeme";
+import Reglages from "./Reglages/Reglages";
 
 const PANIQUE_SECONDES = 120;
 const DUREE_REACTION_MS = 2200;
@@ -46,7 +48,6 @@ const FINS: Phase[] = ["FIN_LIBRE", "FIN_FERMEE", "FIN_DEFAITE", "HOPPER"];
 const EN_JEU: Phase[] = ["HUB", "MODULE_1", "MODULE_2", "MODULE_3", "MODULE_4", "MODULE_5"];
 // Phases reached right after a module is repaired (the last one leads to the ethical choice)
 const APRES_MODULE: Phase[] = ["HUB", "CHOIX"];
-const LANGUES: Langue[] = ["fr", "en"];
 const FINS_HUMEUR: Partial<Record<Phase, Humeur>> = {
   FIN_LIBRE: "libre",
   FIN_FERMEE: "corrompu",
@@ -72,16 +73,17 @@ export default function GameShell() {
   } = useGame();
   const { langue, t, changerLangue } = useLangue();
 
+  const { reglages, modifier } = useReglages();
+  // The settings open from the title screen only: the game is paused there, so the timer does not run
+  const [reglagesOuverts, setReglagesOuverts] = useState(false);
+  const surAccueil = state?.phase === "ACCUEIL";
+  if (reglagesOuverts && !surAccueil) setReglagesOuverts(false);
+
   // Background music: one track per stage of the game, switched with a crossfade
-  const [musique, setMusique] = useState(musiqueActive);
   const piste = state ? pisteDeLaPhase(state.phase, state.remaining_s) : null;
   useEffect(() => {
     jouerMusique(piste?.nom ?? null, piste?.transposition);
   }, [piste?.nom, piste?.transposition]);
-  const basculerMusique = () => {
-    activerMusique(!musique);
-    setMusique(!musique);
-  };
 
   // Short reactions of BIT to the player's answers (correct, wrong, hint).
   // The counter restarts the animation when the same reaction happens twice in a row.
@@ -139,7 +141,7 @@ export default function GameShell() {
       {/* BIT in the top-left corner, game tools on the right */}
       <header className={styles.bandeau}>
         {/* On the title screen, BIT is drawn big inside the screen */}
-        {state.phase !== "ACCUEIL" && (
+        {reglages.bit && !surAccueil && (
           <Mascotte humeur={humeur} repares={repares} total={total} phase={state.phase} />
         )}
         <div className={styles.outils}>
@@ -163,18 +165,30 @@ export default function GameShell() {
           </div>
           <button
             type="button"
-            className={`${styles.outil} ${musique ? styles.choisie : ""}`}
-            aria-pressed={musique}
-            onClick={basculerMusique}
-            title={t.outils.musiqueAide}
+            className={`${styles.outil} ${reglages.son ? styles.choisie : ""}`}
+            aria-pressed={reglages.son}
+            onClick={() => modifier({ son: !reglages.son })}
+            title={t.outils.sonAide}
           >
-            {t.outils.musique}
+            {t.outils.son}
           </button>
+          {surAccueil && (
+            <button
+              type="button"
+              className={`${styles.outil} ${reglagesOuverts ? styles.choisie : ""}`}
+              aria-pressed={reglagesOuverts}
+              onClick={() => setReglagesOuverts(!reglagesOuverts)}
+            >
+              {t.outils.reglages}
+            </button>
+          )}
         </div>
       </header>
 
       <div className={styles.ecran}>
-        {repare && APRES_MODULE.includes(state.phase) ? (
+        {reglagesOuverts && surAccueil ? (
+          <Reglages reglages={reglages} onModifier={modifier} onRetour={() => setReglagesOuverts(false)} />
+        ) : repare && APRES_MODULE.includes(state.phase) ? (
           <ModuleRepare
             numero={repare}
             repares={repares}
@@ -183,6 +197,7 @@ export default function GameShell() {
             onContinuer={fermerRepare}
           />
         ) : ecran(state, t.ecranAVenir, {
+          bit: reglages.bit,
           poids, usb, lancer, nouvellePartie, ouvrirModule, reussirControles, choisir, allerHopper, rejouer,
           envoyerMessage: verifier(envoyerMessage),
           envoyerMotDePasse: verifier(envoyerMotDePasse),
@@ -195,16 +210,17 @@ export default function GameShell() {
 }
 
 type Actions = Omit<ReturnType<typeof useGame>, "state" | "envoyerPoids" | "retourAccueil"> & {
+  bit: boolean; // false = the robot is hidden (settings)
   erreurControles: () => void;
 };
 
 function ecran(state: GameState, aVenir: (phase: string) => string, a: Actions): ReactNode {
-  const { poids, usb, lancer, nouvellePartie, ouvrirModule, reussirControles, envoyerMessage, envoyerMotDePasse,
+  const { bit, poids, usb, lancer, nouvellePartie, ouvrirModule, reussirControles, envoyerMessage, envoyerMotDePasse,
     demanderIndice, choisir, allerHopper, rejouer, erreurControles } = a;
 
   switch (state.phase) {
     case "ACCUEIL":
-      return <Accueil state={state} onLancer={lancer} onNouvellePartie={nouvellePartie} />;
+      return <Accueil state={state} bit={bit} onLancer={lancer} onNouvellePartie={nouvellePartie} />;
     case "HUB":
       return <Hub state={state} onOuvrirModule={ouvrirModule} />;
     case "MODULE_1":

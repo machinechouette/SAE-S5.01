@@ -1,0 +1,70 @@
+.ecran {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.panneau {
+  width: 760px;
+  padding: 26px 32px 24px;
+}
+
+.ligne {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 22px;
+  border-bottom: 1px solid var(--masque);
+}
+
+.controle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 44 px high: easy to press on the touch screen */
+.bouton {
+  min-width: 56px;
+  height: 44px;
+  border: 2px solid var(--masque);
+  background: var(--fond);
+  color: var(--texte-secondaire);
+  font-family: var(--police-pixel);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.large { width: 160px; }
+
+.bouton:hover:enabled,
+.bouton:focus-visible {
+  border-color: var(--texte);
+  outline: none;
+}
+
+.bouton:disabled { opacity: 0.4; }
+
+.choisi {
+  border-color: var(--vert);
+  background: var(--vert);
+  color: var(--fond);
+}
+
+.jauge {
+  display: flex;
+  gap: 4px;
+}
+
+.jauge span {
+  width: 14px;
+  height: 26px;
+}
+
+.plein { background: var(--vert); }
+.vide { background: var(--masque); }
+.coupe { opacity: 0.4; }
+
+.retour { margin-top: 20px; }
