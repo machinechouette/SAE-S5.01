@@ -25,3 +25,7 @@ dist-ssr
 
 # Rapport de couverture des tests
 coverage
+
+# Tests de bout en bout (Playwright)
+playwright-report
+test-results
